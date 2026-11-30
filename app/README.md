@@ -71,6 +71,29 @@ neither updates the other, and a saved board, best times and settings do not
 move between them. The FileProvider authority and the Share plugin follow the
 id; the app has no deep links or asset links to follow it.
 
+## Android 1.0.18 (43) and 1.0.19 (44), iOS 1.0.4 (72), November 26, 2026
+
+The trackball drag from the web (main's PR 47): drag the sphere and the spot
+you grab stays under your finger, even across the poles and past the edge.
+The direct, Google Play and Amazon build is 1.0.18 (43) and iOS is 1.0.4 (72),
+both built from `1d3fa9f`, whose `www/` comes from `9511303`; they also bring
+the 1.0.17 changes those builds never had (depth and counts while turning on
+Android, Undo after a mine). 1.0.19 (44) is the F-Droid build, built from
+`94c1c5b`, whose `www-fdroid/` comes from `3b03a13`. The tag `v1.0.19` is on
+`94c1c5b`. `3b03a13` is a game-source commit with no Android project, and
+`1d3fa9f` sets 43; tag neither.
+
+The owner signed the three Android files and the iOS build on November 29,
+2026, outside this repository. The
+direct download page serves `hexsweeper-1.0.18-43.apk`, and the hosted
+F-Droid repository has 43. The GitHub release for `v1.0.19` carries
+`hexsweeper-1.0.19.apk` and `SHA256SUMS.txt`; F-Droid's catalog still listed
+1.0.17 (42) on November 30. The Google Play bundle is staged for the owner to
+upload. Amazon still serves 1.0.14 (39); 43 is its next update, after the
+Fire-tablet checks. iOS build 72 is in TestFlight's external group, waiting
+for Apple's beta review. The App Store serves 1.0.3, and 1.0.4 has not been
+submitted to App Review. Hashes are in [docs/RELEASE.md](docs/RELEASE.md).
+
 ## Android 1.0.15 (40), F-Droid build, November 16, 2026
 
 The F-Droid build of 1.0.14 (39): the same fixes and shell, from the
@@ -80,8 +103,8 @@ id and signing key. Rebuilt on November 17, before release, with the
 far-side fix (Mercury and Aurora no longer show the far side through the
 rim). The commit that rebuilt it is the one to tag `v1.0.15` (its message
 says so, and the recipe's 1.0.15 entry names it); build the direct, Play
-and Amazon files from `5df3ecc`, never from this line. Prepared and built
-unsigned; not tagged, signed or released.
+and Amazon files from `5df3ecc`, never from this line. Tagged `v1.0.15` on
+`d77efab`; the signed file went up on its GitHub release on November 17.
 
 ## Android 1.0.14 (39), direct, Google Play and Amazon builds, November 16, 2026
 
@@ -97,8 +120,8 @@ Android the photo themes' field behind the orb is the photograph's average
 color instead of a stretched copy of it. On November 17 the owner also had
 the Minesweeper screenshot taken out of Help. Build it from `5df3ecc`, a short
 line from `f7bdded` (the commit that first set 39) that main merges; main
-itself sets 40. Prepared and built unsigned; not signed or released in this
-repository. 37 and 38 belong to the F-Droid build, so this build takes 39.
+itself sets 40. Built unsigned here and signed outside this repository; it is
+the build Amazon serves. 37 and 38 belong to the F-Droid build, so this build takes 39.
 Do not tag `f7bdded`, `cc64a42` or `5df3ecc` `v1.0.14`: F-Droid's update check reads
 `v` tags, and its recipe would build that commit as an F-Droid build with
 the code 39 this build uses.
@@ -114,15 +137,15 @@ F-Droid build alone; the next direct or store build takes 39 or higher.
 
 The first build made for F-Droid, from the `www-fdroid/` payload: four themes
 (Light, Dark, Mercury, Aurora) and no history picture in Help. Build steps and what is open are in
-[docs/FDROID.md](../docs/FDROID.md). Not yet in the F-Droid catalog, and not
-run on a phone.
+[docs/FDROID.md](../docs/FDROID.md). This build never reached the F-Droid
+catalog, and it was not run on a phone.
 
 ## Android 1.0.11 (36), November 13, 2026
 
 1.0.10 (35) plus one change: Android backup carries best times, theme and
-settings to a new phone (see the backup paragraph under Layout). It is the
-build on the direct download page, dated November 14, 2026; it is not signed
-in this repository. Checked on an emulator with the local backup transport:
+settings to a new phone (see the backup paragraph under Layout). It went on
+the direct download page on November 14, 2026; it is not signed in this
+repository. Checked on an emulator with the local backup transport:
 back up, uninstall, reinstall, restore.
 
 ## The names do not match, on purpose
@@ -222,7 +245,7 @@ the exact `WWW_SOURCE.txt` commit of this repository and regenerates the
 payload, so a stale `www/` fails the build. `WWW_SOURCE.txt` identifies the
 exact commit used for this snapshot.
 
-The current payload pins `42edf16`, a bounded maintenance line on the
+The current payload pins `9511303`, a bounded maintenance line on the
 `c91cd20` snapshot (the October 7, 2026 baseline with the focus fixes, opening
 straight to the board). It adds, and nothing else:
 
@@ -255,9 +278,13 @@ straight to the board). It adds, and nothing else:
   on Android the sphere keeps its depth tiers and counts while it turns,
   falling back to lighter frames only on a board whose frames measure slow;
   and a lost run shows one outlined Undo above the bar instead of a card.
+- main's PR 47 (`7435eec`), applied unchanged to the engine files (`9511303`,
+  November 26, 2026): drag is a trackball. The point under the finger stays
+  under it at any tilt and through the poles, and near and past the rim the
+  turn eases to the center's speed instead of lurching.
 
-`www-fdroid/` pins `d96ffff`: `8c93811` (the F-Droid change: no photo
-themes, no screenshot) plus the same five fixes. Its themes have no
+`www-fdroid/` pins `3b03a13`: `8c93811` (the F-Droid change: no photo
+themes, no screenshot) plus the same six fixes. Its themes have no
 photograph, so the Android field change leaves them as they were; it is
 carried so both lines keep one engine.
 
@@ -305,10 +332,11 @@ uses the Fire-tuned path for both direct and ambient XL rotation. See
 was accepted for review at 08:54 AM PDT. That historical receipt does not
 establish the current Amazon review state.
 
-The direct download page serves signed `1.0.11 (36)`, dated November 14,
-2026; before that it served `1.0.6 (31)`, dated November 3. The download moved to `1.0.5 (30)` on October 2, 2026 with web payload
+The direct download page serves signed `1.0.18 (43)`, dated November 29,
+2026. Earlier it served `1.0.11 (36)`, dated November 14, and `1.0.6 (31)`,
+dated November 3. The download moved to `1.0.5 (30)` on October 2, 2026 with web payload
 `7ece656`, so dragging the sphere follows the finger on both axes, as on
-iPhone. The recorded Amazon submission uses `1.0.4 (29)`.
+iPhone. Amazon now serves `1.0.14 (39)`.
 
 ## Not in this build
 
