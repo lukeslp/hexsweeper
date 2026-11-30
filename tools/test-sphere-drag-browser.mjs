@@ -489,9 +489,11 @@ try {
     const sc = await evaluate(`__drag.setCam(${14 * DEG}, 0)`);
     await delay(40);
     const idx = await evaluate(`__drag.game.pickTile(${sc.cx}, ${sc.cy})`);
-    await touch("touchStart", [[sc.cx, sc.cy]]);
-    await delay(60);
-    await touch("touchEnd", []);
+    // One 60 ms touch press timed by the browser. Separate touchStart and
+    // touchEnd commands each wait for their acknowledgement, which a slow
+    // software renderer can hold past the 480 ms hold, so the tap became a
+    // hold and flagged the face (CI, 2026-11-29; it passed locally).
+    await send("Input.synthesizeTapGesture", { x: sc.cx, y: sc.cy, duration: 60, tapCount: 1, gestureSourceType: "touch" });
     await delay(200);
     const cell = await evaluate(`(() => { const s = __drag.game.getState(); const c = s.cells[${idx}] || {}; return { revealed: !!c.revealed, flagged: !!c.flagged, over: !!s.isGameOver, flagMode: !!s.flagMode }; })()`);
     check(cell.revealed, `tap: a touch tap on the front face digs it: ${cell.revealed ? "dug" : `not dug (${JSON.stringify(cell)})`}`);
