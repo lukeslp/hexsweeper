@@ -1,11 +1,18 @@
 # Hexsweeper on F-Droid
 
-Hexsweeper is not in the F-Droid catalog. This page records what a catalog
-build is, how to make one, and what is still open before a request can be
-filed. The recipe draft is
-[fdroid/metadata/app.hexodus.ios.yml](../fdroid/metadata/app.hexodus.ios.yml).
+Hexsweeper (`app.hexodus.ios`) is in F-Droid's official catalog. On November
+30, 2026 the catalog listed 1.0.17 (42). The recipe that F-Droid builds from
+is `metadata/app.hexodus.ios.yml` in fdroiddata.
+[fdroid/metadata/app.hexodus.ios.yml](../fdroid/metadata/app.hexodus.ios.yml)
+here is the draft from before the merge request; its last build entry is
+1.0.15, so read fdroiddata's copy for the current recipe. This page records
+what a catalog build is, how to make one, and how a new version reaches the
+catalog.
 
-## What F-Droid would build
+The project's own F-Droid repository, linked from the direct download page,
+is separate. It carries the direct builds (43, 39 and 36), not these.
+
+## What F-Droid builds
 
 The Android app under `app/`: a Capacitor shell around a sealed Sphere
 payload. The F-Droid build uses `app/www-fdroid/` instead of `app/www/`. It is
@@ -16,8 +23,12 @@ the same game without two things that are not under an open license:
   Aurora. A saved choice of a removed theme falls back to Light.
 - the screenshot of Microsoft Minesweeper in Help.
 
-Every other channel keeps both. The image files stay in the repository for
-the web game and the direct download.
+The other app builds keep the three photo themes, credited on their Licenses
+page. Since November 17, 2026 no app payload carries the screenshot; only the
+web game shows it. The 1.0.18 (43) direct APK and Play bundle carry the three
+photographs and no screenshot; the 1.0.19 (44) F-Droid APK carries neither.
+The image files stay in the repository for the web game and the other app
+builds.
 
 - Application id `app.hexodus.ios`, version from `app/android/app/build.gradle`.
 - No permissions beyond what the launcher needs. The app declares no
@@ -65,13 +76,16 @@ third-party material is listed in `THIRD-PARTY-NOTICES.md` and
 `app/THIRD-PARTY-NOTICES.md`, and inside the app on its Licenses page.
 
 The F-Droid build carries nothing outside those licenses, so no Anti-Feature
-label applies. The repository still holds the photographs and the screenshot
-for the other builds; `THIRD-PARTY-NOTICES.md` says what they are.
+label applies. The repository still holds the photographs, for the web game
+and the other app builds, and the screenshot, for the web game;
+`THIRD-PARTY-NOTICES.md` says what they are.
 
-## Open before a request
+## In the catalog
 
-1. The repository must be public. F-Droid clones it without signing in, and
-   reviewers read its history for at least three months of development.
+1. The repository is public, and F-Droid's catalog lists Hexsweeper. The
+   fdroiddata recipe's `AllowedAPKSigningKeys` names the release
+   certificate, SHA-256
+   `404fd13d59f95b59fb9342e20e5953b15603832dda8ca75181c959b41fb5d592`.
 2. Versions 1.0.12 (37), 1.0.13 (38), 1.0.15 (40), 1.0.16 (41), 1.0.17 (42) and 1.0.19 (44) are the F-Droid build's alone: the F-Droid APK and the
    direct download share an application id and signing key, so one code must
    never name two different files. 1.0.14 (39) is the direct, Google Play and
@@ -82,26 +96,41 @@ for the other builds; `THIRD-PARTY-NOTICES.md` says what they are.
    1.0.17 (42) is the F-Droid build of the Android feel fix (main's PR 43,
    ported to the payload line as `d96ffff`). 1.0.18 (43) is the direct,
    Google Play and Amazon build of the trackball drag (main's PR 47, ported as
-   `9511303`); 1.0.19 (44) is its F-Droid build (`3b03a13`). The next direct
-   or store build takes 45 or higher.
+   `9511303`), built from `1d3fa9f`; 1.0.19 (44) is its F-Droid build, built
+   from `94c1c5b` with the payload from `3b03a13`. The next direct or store
+   build takes 45 or higher.
    F-Droid reads the version from `app/android/app/build.gradle` as written,
-   so no commit that sets 39 (`f7bdded`, `cc64a42`, `5df3ecc`) or 43 may carry a `v` tag.
-3. Done for 1.0.13: tag `v1.0.13`, with the signed file on its GitHub release.
-   (`v1.0.12` is the same app; its listing still had a screenshot of a theme
-   the F-Droid build does not include, and F-Droid reads the listing from
-   the commit it builds.)
-   For a later version, tag the release commit `v<version>`, publish the
-   signed file the same way and update the recipe's `commit`.
-   Open for 1.0.15 (40), the F-Droid build of the November 16 fixes and the
-   November 17 far-side fix: tag `d77efab` ("Android 1.0.15 (40) and
-   1.0.14 (39): rebuilt with the far-side fix") as `v1.0.15` and attach the
-   signed file as `hexsweeper-1.0.15.apk`. The recipe's 1.0.15 entry here
-   already names that commit's full hash.
-4. Done on November 16, 2026, for 1.0.13 (38): the recipe is on branch `app.hexodus.ios` of
-   the `fdroiddata` fork and its pipeline passes, including the build, the
-   source scan and the comparison with the signed file. Two things that run
-   settled: the Capacitor CLI needs Node.js 22, which Debian does not have,
-   so the recipe downloads it with a checksum check; and the scanner rejects
-   the template archives inside the CLI package, so the recipe deletes them
-   after the sync.
-5. No merge request has been opened.
+   so no commit that sets 39 (`f7bdded`, `cc64a42`, `5df3ecc`) or 43
+   (`1d3fa9f`) may carry a `v` tag.
+3. Tags `v1.0.12`, `v1.0.13`, `v1.0.15`, `v1.0.16`, `v1.0.17` and `v1.0.19`
+   are on GitHub, each with its signed `hexsweeper-<version>.apk` on the
+   release. (`v1.0.12` is the same app as `v1.0.13`; its listing still had a
+   screenshot of a theme the F-Droid build does not include, and F-Droid
+   reads the listing from the commit it builds.) `v1.0.15` is on `d77efab`
+   ("Android 1.0.15 (40) and 1.0.14 (39): rebuilt with the far-side fix").
+   There is no `v1.0.14` or `v1.0.18`: those are direct builds.
+   For a later version, tag the release commit `v<version>` and publish the
+   signed file on its GitHub release at the same time. The recipe's update
+   check (AutoUpdateMode Version, UpdateCheckMode Tags `^v[0-9.]+$`) reads
+   `v` tags, and F-Droid builds as soon as one appears, fetching the signed
+   file from the recipe's `Binaries` URL,
+   `https://github.com/lukeslp/hexsweeper/releases/download/v%v/hexsweeper-%v.apk`.
+   A tag pushed before its file is up makes that build fail.
+4. 1.0.19 (44): tagged `v1.0.19` on `94c1c5b` on November 29, 2026. The
+   GitHub release "Hexsweeper 1.0.19 (44), F-Droid build" carries
+   `hexsweeper-1.0.19.apk` (SHA-256
+   `ff84720ba581a3f63459bb6c226840e57102fd8c2742894b2c3268dab7910c8a`) and
+   `SHA256SUMS.txt`. The unsigned build of `94c1c5b` is
+   `e0597e929f5597a5fb69595fe68f8ffc06b779185cdb62d55676212430498b43`. The
+   tagged commit's `fastlane/metadata/android/en-US/changelogs/44.txt` still
+   repeats 1.0.17's lines (depth and numbers, Undo after a mine), which
+   F-Droid users already have. A later commit rewrote it to describe only
+   the drag, but F-Droid reads the listing from the tagged commit, so its
+   page for 1.0.19 may show the old text.
+5. Done on November 16, 2026, for 1.0.13 (38): the recipe ran on branch
+   `app.hexodus.ios` of the `fdroiddata` fork and its pipeline passed,
+   including the build, the source scan and the comparison with the signed
+   file. Two things that run settled: the Capacitor CLI needs Node.js 22,
+   which Debian does not have, so the recipe downloads it with a checksum
+   check; and the scanner rejects the template archives inside the CLI
+   package, so the recipe deletes them after the sync.

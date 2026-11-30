@@ -11,33 +11,37 @@
 | ASC app id | `6768871973` |
 
 Build numbers start at 7; builds 1–6 belong to the retired Hivescape app on
-this same record. The checked-in iOS project is `1.0.3 (71)` and Android is
-`1.0.15 (40)`, the F-Droid build; the direct, Google Play and Amazon build
-of the same source is `1.0.14 (39)`, built from `5df3ecc` (a short line
-from `f7bdded` that main merges), never from main's tip. Check the store's latest uploaded build before incrementing or
+this same record. The checked-in iOS project is `1.0.4 (72)` and Android is
+`1.0.19 (44)`, the F-Droid build, tagged `v1.0.19` on `94c1c5b`; the direct,
+Google Play and Amazon build of the same source is `1.0.18 (43)`, built from
+`1d3fa9f`, never from a commit that sets 44. Check the store's latest uploaded build before incrementing or
 uploading; checked-in versions do not establish current remote store state.
 (App Store Connect enforces a per-app daily
 upload cap; error 90382 after ~15 uploads on 2026-08-18; it cleared within
 the hour.)
 
 iOS 1.0.2 (70) was uploaded on November 14, 2026, approved, and was ready
-for distribution on November 17. 1.0.3 (71) is the next version: the
-November 16 payload (the rim, reflection-loop and storage fixes) and the
-November 17 far-side fix. Build 71 had not been archived or uploaded when
-1.0.2 was released. To ship it, archive and upload 71 (it lands in
-TestFlight), then create version 1.0.3 on App Store Connect, attach 71,
-take What's New from `app-store/metadata/en-US/release_notes.txt` and
-submit. 1.0.2 is released: never attach a build to it. If App Store Connect
-already holds a build 71, raise `CURRENT_PROJECT_VERSION` before archiving.
+for distribution on November 17. 1.0.3 (the project's build 71) followed with
+the November 16 payload (the rim, reflection-loop and storage fixes) and the
+November 17 far-side fix; the App Store has served it since November 17.
+1.0.4 (72) is the next version: the trackball drag and Undo after a mine.
+Build 72 was signed on November 29, 2026 and is in TestFlight's external
+"Hive game" group, waiting for Apple's beta review. 1.0.4 has not been
+submitted to App Review. To ship it, create version 1.0.4 on App Store
+Connect, attach 72, take What's New from
+`app-store/metadata/en-US/release_notes.txt` and submit. 1.0.2 and 1.0.3 are
+released: never attach a build to them. The next iOS upload takes build 73
+or higher.
 
-## Current payload (2026-11-17)
+## Current payload (2026-11-26)
 
-`WWW_SOURCE.txt` pins game commit `92b3aca`, a maintenance line on the
-October 7 `c91cd20` snapshot: the November 12 line (`42a1ae6`) plus three
-fixes from the web game of November 16 and main's far-side fix
-(`a36e14b`), without the Minesweeper screenshot (owner's instruction,
-November 17). `WWW_SOURCE_FDROID.txt` pins `fdb3294`, the F-Droid line
-(`8c93811`) plus the same four fixes.
+`WWW_SOURCE.txt` pins game commit `9511303`, a maintenance line on the
+October 7 `c91cd20` snapshot: the November 17 line (`92b3aca`: the November
+12 line `42a1ae6`, three fixes from the web game of November 16 and main's
+far-side fix `a36e14b`, without the Minesweeper screenshot at the owner's
+instruction), then main's Android feel fix (PR 43, `42edf16`) and main's
+trackball drag (PR 47). `WWW_SOURCE_FDROID.txt` pins `3b03a13`, the F-Droid
+line (`8c93811`) plus the same six fixes.
 [The README](../README.md#updating-the-games) lists what it adds. The app opens straight to the board and keeps its short
 tutorial behind ? → Play (**Show the tutorial**); the web game opens the
 board too and has no tutorial. Both use the same ? settings sheet.
@@ -87,13 +91,31 @@ pnpm android:build:debug       # android/app/build/outputs/apk/debug/app-debug.a
 pnpm android:bundle:release    # android/app/build/outputs/bundle/release/app-release.aab
 ```
 
-The checked-in Android identity is `versionCode 40`, `versionName 1.0.15`,
-targeting API 36 with minimum API 24: the F-Droid build, to be tagged
-`v1.0.15`. Build the direct, Google Play and Amazon files from `5df3ecc`,
-which sets `1.0.14 (39)` and carries the same `www/` (37, 38 and 40 are the F-Droid
-build's; a direct build at 40 would give one code two files). The direct download serves
-`1.0.11 (36)`, dated November 14, 2026; the recorded Amazon submission is
-`1.0.4 (29)`.
+The checked-in Android identity is `versionCode 44`, `versionName 1.0.19`,
+targeting API 36 with minimum API 24: the F-Droid build, tagged `v1.0.19` on
+`94c1c5b`. The direct, Google Play and Amazon files come from `1d3fa9f`,
+which sets `1.0.18 (43)` and carries the same payloads (37, 38, 40, 41, 42
+and 44 are the F-Droid build's; a direct build at 44 would give one code two
+files). The direct download serves `1.0.18 (43)`, dated November 29, 2026;
+Amazon serves `1.0.14 (39)`; the September 4 Amazon submission recorded
+below was `1.0.4 (29)`.
+
+The owner signed the November 26 builds on November 29, 2026, outside this
+repository. All three Android files carry the release certificate, SHA-256
+`404fd13d59f95b59fb9342e20e5953b15603832dda8ca75181c959b41fb5d592`
+(F-Droid's `AllowedAPKSigningKeys`).
+
+| File | Version | Built from | SHA-256 |
+|---|---|---|---|
+| `hexsweeper-1.0.18-43.apk` (direct download) | 1.0.18 (43) | `1d3fa9f` | `0136db12b2c3e0200acedb9ee00129704f8f70ab78d55d7bdfd23370f0a76f44` |
+| Google Play bundle | 1.0.18 (43) | `1d3fa9f` | `27c62f152179970942d3053bd6512b5ab378f7fb65dd2aa285d64c3a9bf8a965` |
+| `hexsweeper-1.0.19.apk` (F-Droid, on the `v1.0.19` release) | 1.0.19 (44) | `94c1c5b` | `ff84720ba581a3f63459bb6c226840e57102fd8c2742894b2c3268dab7910c8a` |
+
+The unsigned F-Droid build of `94c1c5b`, the file F-Droid's rebuild has to
+match, is `e0597e929f5597a5fb69595fe68f8ffc06b779185cdb62d55676212430498b43`.
+The Play bundle is staged for the owner's upload. iOS 1.0.4 (72) was signed
+the same day; see Identity above.
+
 Artifact, certificate, checksum, listing, and physical Fire-tablet evidence
 live in `android/AMAZON-RELEASE.md`. Verify the served APK and store console
 when preparing the next release; the current source payload is newer than
@@ -379,3 +401,6 @@ answers, reviewer instructions, export-compliance certification, English copy,
 three consistent landscape screenshots, both icons, and the promotional image.
 The physical Fire-tablet functional, direct/ambient XL performance, soak, and
 final foreground stress evidence remains in `android/AMAZON-RELEASE.md`.
+
+On November 29, 2026 Amazon still served `1.0.14 (39)`. The signed
+`1.0.18 (43)` APK is its next update and needs the Fire-tablet checks first.
