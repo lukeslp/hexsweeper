@@ -8,7 +8,7 @@ and has no D-pad model.
 | | |
 |---|---|
 | Application ID | `app.hexodus.ios` |
-| Version | `1.0.4 (29)` |
+| Version | `1.0.14 (39)` (live on Amazon since 2026-11-26; 1.0.4 (29) before it) |
 | minSdk / targetSdk | 24 / 36 |
 | Permissions | `app.hexodus.ios.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` only (Capacitor-generated, self-scoped) |
 | Native code | none — universal APK, pure WebView |
@@ -21,9 +21,9 @@ Google Play Services is **not** linked. The build does not reference the
 `com.google.gms.google-services` plugin and there is no `google-services.json`, so
 the APK carries no Play dependency — which is what makes it safe on Fire OS.
 
-Track state: **submitted to Amazon; under review**. Amazon accepted the
-submission at 08:54 AM PDT on 2026-09-04 and estimates approval before
-09:00 AM PDT on 2026-09-09. Package signing, device targeting, copy, icons,
+Track state: **1.0.14 (39) live on Amazon** since 9:08 PM PST on 2026-11-26
+(see "1.0.14 (39) update" below). 1.0.4 (29) went live in September 2026: Amazon
+accepted that submission at 08:54 AM PDT on 2026-09-04. Package signing, device targeting, copy, icons,
 screenshots, functional checks, direct XL rotation, ambient XL rotation, and
 the final stress/soak gates pass on KFRASWI.
 
@@ -199,23 +199,40 @@ five limit.
 
 The frames in `app-store/screenshots/en-US/` are iPhone and iPad sizes and match
 no Amazon-accepted dimension; they are not reused. The four in
-`app-store/amazon/screenshots/` were captured from the signed 1.0.2 (27) build
-on the KFRASWI tablet:
+`app-store/amazon/screenshots/` were captured on 2026-11-26 from the signed
+1.0.14 (39) build on the KFRASWI tablet, on one medium board with a flag placed,
+and are the five shots live on the listing:
 
 | File | Size | Shows |
 |---|---|---|
-| `01_sphere-light-1280x800.png` | 1280×800 | fresh sphere, Light theme |
-| `02_cleared-light-1280x800.png` | 1280×800 | flood-fill clear with neighbor counts |
-| `03_heat-lightning-1280x800.png` | 1280×800 | Heat Lightning theme, mid-game |
-| `04_portrait-800x1280.png` | 800×1280 | portrait reflow |
-| `05_stratosphere-1280x800.png` | 1280×800 | candidate 29, XL Stratosphere theme |
+| `01_light-1280x800.png` | 1280×800 | Light theme, cleared region and a flag |
+| `02_mercury-1280x800.png` | 1280×800 | Mercury theme, same board |
+| `03_aurora-1280x800.png` | 1280×800 | Aurora theme |
+| `04_heat-lightning-1280x800.png` | 1280×800 | Heat Lightning theme |
+| `05_dark-800x1280.png` | 800×1280 | Dark theme, portrait |
 
-Amazon takes landscape or portrait, but mixing both in one listing reads
-inconsistently. Use `01`, `03`, and `05` for the strongest consistent landscape
-set. The old cleared-Light frame (`02`) is accurate but visually busy at the
-sphere rim; treat it and the portrait frame as optional.
+They replace the September set (in git history), whose `05_stratosphere` frame
+showed a theme the app no longer has.
 
-## Amazon submission receipt
+## 1.0.14 (39) update, November 26, 2026
+
+On the owner's instruction ("bring hexsweeper up to date on amazon"), the signed
+direct-download file `hexsweeper-1.0.14-39.apk` (SHA-256
+`1a1e078e0554f7d576f7d55ba190d6feaf082874a5bf8b31e3fdc2db8398573f`) went up as
+an upcoming version of the existing record, replacing 1.0.4 (29). Same twelve
+Fire tablets, no Fire TV or automotive, DRM off. Copy now says seven themes and
+drops the warning-style setting; the five screenshots above replaced the old
+three. Submitted 12:27 PM PST; live at 9:08 PM PST the same day, 100% rollout.
+
+Fire HD 8 checks on the exact file before submitting: in-place upgrade from
+1.0.6 (31) kept the saved game and best time; tap, drag, long-press flag, the
+XL board, Home and return, Back closing the sheet, both orientations and all
+seven themes; 15 minutes of play at 222 to 236 MB with no crash. Not done: a
+full hour, hands-on VoiceView, and a check of the copy Amazon delivers (it
+carries Amazon's signature). The next Amazon update is 1.0.18 (43), which adds
+the Android feel fix and the trackball drag.
+
+## Amazon submission receipt (1.0.4, September 2026)
 
 Amazon accepted the complete submission at 08:54 AM PDT on 2026-09-04. The
 console reports **UNDER REVIEW** with estimated approval before 09:00 AM PDT
