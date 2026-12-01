@@ -1722,7 +1722,8 @@ body { background: var(--bg); height: 100dvh; }
   margin: 0;
   box-sizing: border-box;
   height: calc(var(--top) + env(safe-area-inset-top, 0px));
-  padding: env(safe-area-inset-top, 0px) 16px 0;
+  /* The count centers between the side safe areas; the band still spans. */
+  padding: env(safe-area-inset-top, 0px) max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px));
   background: var(--bg);
   border-bottom: 1px solid var(--line);
   color: var(--sub);
@@ -1791,7 +1792,7 @@ body { background: var(--bg); height: 100dvh; }
 }
 /* Landscape phones: the bar becomes a 64px right rail. */
 @media (max-height: 500px) and (orientation: landscape) {
-  .readout { right: calc(64px + env(safe-area-inset-right, 0px)); --top: 32px; }
+  .readout { right: calc(64px + env(safe-area-inset-right, 0px)); padding: env(safe-area-inset-top, 0px) 16px 0; --top: 32px; }
   .bar {
     left: auto;
     top: 0;

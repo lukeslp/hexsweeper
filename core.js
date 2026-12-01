@@ -632,6 +632,42 @@
       state.centerY = canvas.height / 2 + state.boardOffset.y;
     }
 
+    /**
+     * Left and right safe-area insets in CSS px, read from a hidden probe
+     * whose width and height are the two env() values (0 where the browser
+     * has none). WebKit can deliver the insets after the first layout with no
+     * resize event, so the probe is watched and a change lays the board out
+     * again.
+     */
+    let insetProbe = null;
+    let insetSeen = "";
+    function readSideInsets() {
+      if (!insetProbe && document.body && typeof document.createElement === "function") {
+        const probe = document.createElement("div");
+        // A page without layout (a test's stand-in document) has no insets.
+        if (!probe || !probe.style || typeof probe.getBoundingClientRect !== "function") {
+          return { left: 0, right: 0 };
+        }
+        insetProbe = probe;
+        insetProbe.setAttribute("aria-hidden", "true");
+        insetProbe.style.cssText =
+          "position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;" +
+          "width:env(safe-area-inset-left,0px);height:env(safe-area-inset-right,0px);";
+        document.body.appendChild(insetProbe);
+        if (typeof ResizeObserver === "function") {
+          new ResizeObserver(() => {
+            const box = insetProbe.getBoundingClientRect();
+            const now = box.width + "|" + box.height;
+            if (now !== insetSeen) window.dispatchEvent(new Event("resize"));
+          }).observe(insetProbe);
+        }
+      }
+      if (!insetProbe) return { left: 0, right: 0 };
+      const box = insetProbe.getBoundingClientRect();
+      insetSeen = box.width + "|" + box.height;
+      return { left: box.width || 0, right: box.height || 0 };
+    }
+
     /** Cell size for current difficulty / mode (does not mutate radius). */
     function computeCellSize(level, mapRadius) {
       const conf = state.config[level];
@@ -646,7 +682,11 @@
         // viewportFill is a fraction of the live window (no stolen chrome padding —
         // that made Fire's 0.98 read as ~90% with large letterbox margins).
         // Optional viewportPadCells grows the height budget for innie shaft sink.
-        const maxW = Math.max(280, window.innerWidth);
+        // Width between the side safe areas: a folded iPhone Duo reserves a
+        // column beside its corner camera, and a board fitted to the whole
+        // window ran under it. The page centers the canvas the same way.
+        const inset = readSideInsets();
+        const maxW = Math.max(280, window.innerWidth - inset.left - inset.right);
         const maxH = Math.max(280, window.innerHeight);
         const padCells = Number.isFinite(state.config.viewportPadCells)
           ? state.config.viewportPadCells

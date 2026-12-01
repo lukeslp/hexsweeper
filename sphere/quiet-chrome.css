@@ -26,7 +26,7 @@ body.quiet-chrome-ui .hud-help-fixed {
 .qc-stats {
   position: absolute;
   top: max(10px, env(safe-area-inset-top));
-  left: 50%;
+  left: var(--control-center, 50%);
   transform: translateX(-50%);
   display: flex;
   gap: 1.1rem;
@@ -82,7 +82,7 @@ body.quiet-chrome-ui .hud-help-fixed {
 }
 .qc-egg-btn:focus-visible {
   position: fixed !important;
-  top: max(10px, env(safe-area-inset-top)); left: 50%; transform: translate(-50%, 2.2rem);
+  top: max(10px, env(safe-area-inset-top)); left: var(--control-center, 50%); transform: translate(-50%, 2.2rem);
   width: auto; height: auto; padding: 0.4rem 0.8rem; margin: 0; clip: auto;
   border-radius: 999px; background: var(--qc-halo); color: var(--qc-ink);
   outline: 2px solid var(--qc-ink); font: inherit;
@@ -90,9 +90,10 @@ body.quiet-chrome-ui .hud-help-fixed {
 
 .qc-bar {
   position: absolute;
-  left: max(10px, calc(env(safe-area-inset-left, 0px) + 8px));
-  right: max(10px, calc(env(safe-area-inset-right, 0px) + 8px));
-  bottom: max(8px, calc(env(safe-area-inset-bottom, 0px) + 6px));
+  /* Where the other Minimal games' toolbars sit (tools/control-frame/frame.css). */
+  left: max(8px, env(safe-area-inset-left, 0px));
+  right: max(8px, env(safe-area-inset-right, 0px));
+  bottom: max(6px, env(safe-area-inset-bottom, 0px));
   display: flex;
   justify-content: space-between;
   align-items: flex-end;

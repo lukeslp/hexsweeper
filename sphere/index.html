@@ -37,11 +37,15 @@
 <link rel="stylesheet" href="../fonts/fonts.css">
 <link rel="stylesheet" href="../skin-chrome.css">
 <link rel="stylesheet" href="dev-chrome.css?v=20260810z11">
-<link rel="stylesheet" href="quiet-chrome.css?v=20260820a1">
+<link rel="stylesheet" href="quiet-chrome.css?v=20261130duo">
 <!-- minimal-controls:start -->
 <link rel="stylesheet" href="controls.css?v=0ba2aa62">
 <!-- minimal-controls:end -->
 <style>
+/* The middle of the width between the side safe areas. A folded iPhone Duo
+   reserves a column beside its corner camera, so half the window is not the
+   middle of what can be seen; sphere.js centers the sphere the same way. */
+:root { --control-center: calc(50% + (env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)) / 2); }
 /* Sphere chrome follows field (bg): light page for Light/Ink/Float/Card, dark for Shell/Dark */
 :root,
 body[data-sphere-chrome="light"],
@@ -136,7 +140,7 @@ body.help-open { overflow: hidden; }
 .hud-stats .stat-item { color: var(--text-main); }
 .sphere-banner {
   position: fixed;
-  left: 50%;
+  left: var(--control-center, 50%);
   bottom: max(88px, calc(env(safe-area-inset-bottom) + 84px));
   transform: translateX(-50%) translateY(12px);
   z-index: 45;
@@ -144,7 +148,7 @@ body.help-open { overflow: hidden; }
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  max-width: min(360px, calc(100vw - 32px));
+  max-width: min(360px, calc(100vw - 32px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
   padding: 16px 18px 14px;
   border-radius: 16px;
   background: color-mix(in srgb, var(--bg-color) 94%, transparent);
@@ -212,7 +216,7 @@ body.help-open { overflow: hidden; }
    centered just above the bar, as Folding's and Catch the Monkey's do. */
 .sphere-lost-undo {
   position: fixed;
-  left: 50%;
+  left: var(--control-center, 50%);
   bottom: max(66px, calc(env(safe-area-inset-bottom) + 64px));
   z-index: 45;
   width: 48px;
@@ -309,7 +313,7 @@ body.help-open { overflow: hidden; }
 .count-style-toast {
   position: fixed;
   bottom: max(72px, calc(env(safe-area-inset-bottom, 0px) + 64px));
-  left: 50%;
+  left: var(--control-center, 50%);
   z-index: 28;
   font-size: 11px;
   font-weight: 600;
@@ -1007,7 +1011,7 @@ body.help-open { overflow: hidden; }
   <img src="assets/classic-minesweeper.png" alt="Classic Windows Minesweeper on the Bliss desktop">
 </div>
 <script src="hexasphere.js?v=20260810z11"></script>
-<script src="sphere.js?v=20261121edge"></script>
+<script src="sphere.js?v=20261130duo"></script>
 <script src="mirror-material.js?v=20261121edge"></script>
 <script src="quiet-chrome.js?v=20261104focus"></script>
 <!-- minimal-controls:start -->
