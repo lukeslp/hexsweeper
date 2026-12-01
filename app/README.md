@@ -71,6 +71,37 @@ neither updates the other, and a saved board, best times and settings do not
 move between them. The FileProvider authority and the Share plugin follow the
 id; the app has no deep links or asset links to follow it.
 
+## Android 1.0.20 (45) and 1.0.21 (46), December 1, 2026
+
+Light and Dark follow the system (main's PR 56): until the player picks a
+theme, the sphere starts on Light or Dark as the device is set and switches
+when the device does. A Light or Dark stored by an earlier version counts as
+not picked, so it follows the device too; any other stored theme is kept.
+The direct, Google Play and Amazon build is 1.0.20 (45), built from the
+commit that sets 45, whose `www/` comes from `e31f14c`. 1.0.21 (46) is the
+F-Droid build, built from the next commit, whose `www-fdroid/` comes from
+`703badc`; `v1.0.21` goes on that commit. Neither carries a change to the
+Android shell. The folded iPhone Duo centering in the same payloads (PR 54)
+changes nothing here, because the shell keeps the page clear of cutouts and
+system bars (the page reads all four safe-area insets as 0), except that the
+bar sits 2 px nearer the sides and the bottom. The More games links of PR 56
+are in the iOS shell only.
+
+Checked on a Pixel 9a (Android 17) with debug builds of `1d3fa9f` and main
+under the Play id: the WebView reports the system's dark setting; Dark stored
+by the old build follows a light system after the update; switching the
+system while the game is open switches the sphere; a theme picked in the new
+build stays through a system switch and a relaunch.
+
+The owner signed the three files on December 1, 2026; hashes are in
+[docs/RELEASE.md](docs/RELEASE.md). The same day the direct download and the
+hosted F-Droid repository moved to 45 (the repository keeps 39, 43 and 45),
+the GitHub release `v1.0.21` carrying `hexsweeper-1.0.21.apk` was published,
+and the Google Play bundle was staged for the owner to upload. An Android 16
+tablet took 45 over 43 in place, kept its saved board and followed the
+system's dark mode. Amazon still serves 1.0.14 (39); 45 is its next update,
+after the Fire-tablet checks.
+
 ## Android 1.0.18 (43) and 1.0.19 (44), iOS 1.0.4 (72), November 26, 2026
 
 The trackball drag from the web (main's PR 47): drag the sphere and the spot
@@ -348,8 +379,9 @@ uses the Fire-tuned path for both direct and ambient XL rotation. See
 was accepted for review at 08:54 AM PDT. That historical receipt does not
 establish the current Amazon review state.
 
-The direct download page serves signed `1.0.18 (43)`, dated November 29,
-2026. Earlier it served `1.0.11 (36)`, dated November 14, and `1.0.6 (31)`,
+The direct download page serves signed `1.0.20 (45)`, dated December 1,
+2026. Earlier it served `1.0.18 (43)`, dated November 29, `1.0.11 (36)`,
+dated November 14, and `1.0.6 (31)`,
 dated November 3. The download moved to `1.0.5 (30)` on October 2, 2026 with web payload
 `7ece656`, so dragging the sphere follows the finger on both axes, as on
 iPhone. Amazon now serves `1.0.14 (39)`.

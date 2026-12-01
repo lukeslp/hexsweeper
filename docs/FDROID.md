@@ -25,8 +25,9 @@ the same game without two things that are not under an open license:
 
 The other app builds keep the three photo themes, credited on their Licenses
 page. Since November 17, 2026 no app payload carries the screenshot; only the
-web game shows it. The 1.0.18 (43) direct APK and Play bundle carry the three
-photographs and no screenshot; the 1.0.19 (44) F-Droid APK carries neither.
+web game shows it. The direct APKs and Play bundles (1.0.18 (43), 1.0.20
+(45)) carry the three photographs and no screenshot; the F-Droid APKs (1.0.19
+(44), 1.0.21 (46)) carry neither.
 The image files stay in the repository for the web game and the other app
 builds.
 
@@ -86,7 +87,7 @@ and the other app builds, and the screenshot, for the web game;
    fdroiddata recipe's `AllowedAPKSigningKeys` names the release
    certificate, SHA-256
    `404fd13d59f95b59fb9342e20e5953b15603832dda8ca75181c959b41fb5d592`.
-2. Versions 1.0.12 (37), 1.0.13 (38), 1.0.15 (40), 1.0.16 (41), 1.0.17 (42) and 1.0.19 (44) are the F-Droid build's alone: the F-Droid APK and the
+2. Versions 1.0.12 (37), 1.0.13 (38), 1.0.15 (40), 1.0.16 (41), 1.0.17 (42), 1.0.19 (44) and 1.0.21 (46) are the F-Droid build's alone: the F-Droid APK and the
    direct download share an application id and signing key, so one code must
    never name two different files. 1.0.14 (39) is the direct, Google Play and
    Amazon build of November 16, built from `5df3ecc` (a short line from
@@ -97,18 +98,22 @@ and the other app builds, and the screenshot, for the web game;
    ported to the payload line as `d96ffff`). 1.0.18 (43) is the direct,
    Google Play and Amazon build of the trackball drag (main's PR 47, ported as
    `9511303`), built from `1d3fa9f`; 1.0.19 (44) is its F-Droid build, built
-   from `94c1c5b` with the payload from `3b03a13`. The next direct or store
-   build takes 45 or higher.
+   from `94c1c5b` with the payload from `3b03a13`. 1.0.20 (45) is the direct,
+   Google Play and Amazon build of December 1, 2026 (Light and Dark follow
+   the system until a theme is picked; main's PR 56, ported as `e31f14c`),
+   built from the commit that sets 45; 1.0.21 (46) is its F-Droid build, built
+   from the next commit, with the payload from `703badc`. The next direct or
+   store build takes 47 or higher.
    F-Droid reads the version from `app/android/app/build.gradle` as written,
-   so no commit that sets 39 (`f7bdded`, `cc64a42`, `5df3ecc`) or 43
-   (`1d3fa9f`) may carry a `v` tag.
-3. Tags `v1.0.12`, `v1.0.13`, `v1.0.15`, `v1.0.16`, `v1.0.17` and `v1.0.19`
-   are on GitHub, each with its signed `hexsweeper-<version>.apk` on the
+   so no commit that sets 39 (`f7bdded`, `cc64a42`, `5df3ecc`), 43
+   (`1d3fa9f`) or 45 may carry a `v` tag.
+3. Tags `v1.0.12`, `v1.0.13`, `v1.0.15`, `v1.0.16`, `v1.0.17`, `v1.0.19` and
+   `v1.0.21` are on GitHub, each with its signed `hexsweeper-<version>.apk` on the
    release. (`v1.0.12` is the same app as `v1.0.13`; its listing still had a
    screenshot of a theme the F-Droid build does not include, and F-Droid
    reads the listing from the commit it builds.) `v1.0.15` is on `d77efab`
    ("Android 1.0.15 (40) and 1.0.14 (39): rebuilt with the far-side fix").
-   There is no `v1.0.14` or `v1.0.18`: those are direct builds.
+   There is no `v1.0.14`, `v1.0.18` or `v1.0.20`: those are direct builds.
    For a later version, tag the release commit `v<version>` and publish the
    signed file on its GitHub release at the same time. The recipe's update
    check (AutoUpdateMode Version, UpdateCheckMode Tags `^v[0-9.]+$`) reads
@@ -127,6 +132,14 @@ and the other app builds, and the screenshot, for the web game;
    F-Droid users already have. A later commit rewrote it to describe only
    the drag, but F-Droid reads the listing from the tagged commit, so its
    page for 1.0.19 may show the old text.
+   1.0.21 (46): tagged `v1.0.21` on `95f0275` on December 1, 2026, when the
+   GitHub release "Hexsweeper 1.0.21 (46), F-Droid build" was published with
+   `hexsweeper-1.0.21.apk` (SHA-256
+   `706c1e1c8fc8730a94b1defc3410e4412d88d4069f35eccd845ac84e714730f3`) and
+   `SHA256SUMS.txt`. The unsigned build of `95f0275` is
+   `04eed0704bf560f3d4304e006578dbdbe4067b51d2fad373e9e630fc61387240`, the
+   same in CI on Linux, and the signed file is that build plus its signing
+   block. Its `changelogs/46.txt` describes only the Light and Dark change.
 5. Done on November 16, 2026, for 1.0.13 (38): the recipe ran on branch
    `app.hexodus.ios` of the `fdroiddata` fork and its pipeline passed,
    including the build, the source scan and the comparison with the signed

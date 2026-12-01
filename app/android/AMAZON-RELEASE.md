@@ -229,8 +229,10 @@ Fire HD 8 checks on the exact file before submitting: in-place upgrade from
 XL board, Home and return, Back closing the sheet, both orientations and all
 seven themes; 15 minutes of play at 222 to 236 MB with no crash. Not done: a
 full hour, hands-on VoiceView, and a check of the copy Amazon delivers (it
-carries Amazon's signature). The next Amazon update is 1.0.18 (43), which adds
-the Android feel fix and the trackball drag.
+carries Amazon's signature). 1.0.18 (43), which adds the Android feel fix and
+the trackball drag, had not been sent to Amazon by November 30. The next Amazon update is 1.0.20
+(45), which also has Light and Dark follow the system; whether Fire OS's
+WebView reports the system setting has not been checked.
 
 ## Amazon submission receipt (1.0.4, September 2026)
 

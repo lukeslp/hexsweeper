@@ -12,9 +12,11 @@
 
 Build numbers start at 7; builds 1–6 belong to the retired Hivescape app on
 this same record. The checked-in iOS project is `1.0.4 (72)` and Android is
-`1.0.19 (44)`, the F-Droid build, tagged `v1.0.19` on `94c1c5b`; the direct,
-Google Play and Amazon build of the same source is `1.0.18 (43)`, built from
-`1d3fa9f`, never from a commit that sets 44. Check the store's latest uploaded build before incrementing or
+`1.0.21 (46)`, the F-Droid build of December 1, 2026, the commit to tag
+`v1.0.21`; the direct, Google Play and Amazon build of the same source is
+`1.0.20 (45)`, built from the commit before it, never from a commit that sets
+46. (Before it: F-Droid `1.0.19 (44)`, tagged `v1.0.19` on `94c1c5b`, and the
+direct `1.0.18 (43)` from `1d3fa9f`.) Check the store's latest uploaded build before incrementing or
 uploading; checked-in versions do not establish current remote store state.
 (App Store Connect enforces a per-app daily
 upload cap; error 90382 after ~15 uploads on 2026-08-18; it cleared within
@@ -43,9 +45,9 @@ instruction), then main's Android feel fix (PR 43, `42edf16`) and main's
 trackball drag (PR 47, `9511303`, the payload of iOS 1.0.4 (72) and Android
 1.0.18 (43)), then the folded iPhone Duo centering of November 30 (`38a07af`, in iOS
 build 73) and the system light and dark default of December 1 (`e31f14c`),
-which no uploaded build carries yet. `WWW_SOURCE_FDROID.txt` pins `703badc`,
-the F-Droid line (`8c93811`) plus the same eight fixes; F-Droid 1.0.19 (44)
-was built from `3b03a13`.
+the payload of Android 1.0.20 (45). `WWW_SOURCE_FDROID.txt` pins `703badc`,
+the F-Droid line (`8c93811`) plus the same eight fixes, the payload of
+F-Droid 1.0.21 (46); F-Droid 1.0.19 (44) was built from `3b03a13`.
 [The README](../README.md#updating-the-games) lists what it adds. The app opens straight to the board and keeps its short
 tutorial behind ? → Play (**Show the tutorial**); the web game opens the
 board too and has no tutorial. Both use the same ? settings sheet.
@@ -95,14 +97,37 @@ pnpm android:build:debug       # android/app/build/outputs/apk/debug/app-debug.a
 pnpm android:bundle:release    # android/app/build/outputs/bundle/release/app-release.aab
 ```
 
-The checked-in Android identity is `versionCode 44`, `versionName 1.0.19`,
-targeting API 36 with minimum API 24: the F-Droid build, tagged `v1.0.19` on
-`94c1c5b`. The direct, Google Play and Amazon files come from `1d3fa9f`,
-which sets `1.0.18 (43)` and carries the same payloads (37, 38, 40, 41, 42
-and 44 are the F-Droid build's; a direct build at 44 would give one code two
-files). The direct download serves `1.0.18 (43)`, dated November 29, 2026;
-Amazon serves `1.0.14 (39)`; the September 4 Amazon submission recorded
-below was `1.0.4 (29)`.
+The checked-in Android identity is `versionCode 46`, `versionName 1.0.21`,
+targeting API 36 with minimum API 24: the F-Droid build of December 1, 2026,
+the commit to tag `v1.0.21`. The direct, Google Play and Amazon files come
+from the commit before it, which sets `1.0.20 (45)` and carries the same
+payloads (37, 38, 40, 41, 42, 44 and 46 are the F-Droid build's; a direct
+build at 46 would give one code two files). The direct download serves
+`1.0.20 (45)`, dated December 1, 2026; Amazon serves `1.0.14 (39)`; the
+September 4 Amazon submission recorded below was `1.0.4 (29)`.
+
+1.0.20 (45) and 1.0.21 (46) bring the payloads pinned above to Android: Light
+and Dark follow the system until a theme is picked. The folded iPhone Duo
+centering in the same payloads changes nothing on Android, where the shell
+keeps the page clear of cutouts and system bars, apart from the bar sitting
+2 px wider and 2 px lower. The More games links of the same day are in the
+iOS shell only.
+
+The owner signed the December 1 builds the same day, outside this repository,
+with the same release certificate.
+
+| File | Version | Built from | SHA-256 |
+|---|---|---|---|
+| `hexsweeper-1.0.20-45.apk` (direct download, Amazon) | 1.0.20 (45) | `bc1af5f` | `0a1d6b50038700a7b9dd089a3e68fd8a35b59ecf952b56db8fddf4e800ca4c26` |
+| Google Play bundle | 1.0.20 (45) | `bc1af5f` | `9ec6ac0c8d08edd87dd134ebed199ee479c9ef508a0b0abac77be152213441c1` |
+| `hexsweeper-1.0.21.apk` (F-Droid, on the `v1.0.21` release) | 1.0.21 (46) | `95f0275` | `706c1e1c8fc8730a94b1defc3410e4412d88d4069f35eccd845ac84e714730f3` |
+
+The unsigned F-Droid build of `95f0275` is
+`04eed0704bf560f3d4304e006578dbdbe4067b51d2fad373e9e630fc61387240`, the same
+on the build machine and in this repository's CI. On December 1 the direct
+download and the project's own F-Droid repository moved to 1.0.20 (45), the
+GitHub release `v1.0.21` was published (which made the tag), and the Play
+bundle was staged for the owner's upload.
 
 The owner signed the November 26 builds on November 29, 2026, outside this
 repository. All three Android files carry the release certificate, SHA-256
