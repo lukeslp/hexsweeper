@@ -33,15 +33,18 @@ Connect, attach 72, take What's New from
 released: never attach a build to them. The next iOS upload takes build 73
 or higher.
 
-## Current payload (2026-11-26)
+## Current payload (2026-11-30)
 
-`WWW_SOURCE.txt` pins game commit `9511303`, a maintenance line on the
+`WWW_SOURCE.txt` pins game commit `38a07af`, a maintenance line on the
 October 7 `c91cd20` snapshot: the November 17 line (`92b3aca`: the November
 12 line `42a1ae6`, three fixes from the web game of November 16 and main's
 far-side fix `a36e14b`, without the Minesweeper screenshot at the owner's
 instruction), then main's Android feel fix (PR 43, `42edf16`) and main's
-trackball drag (PR 47). `WWW_SOURCE_FDROID.txt` pins `3b03a13`, the F-Droid
-line (`8c93811`) plus the same six fixes.
+trackball drag (PR 47, `9511303`, the payload of iOS 1.0.4 (72) and Android
+1.0.18 (43)), then the folded iPhone Duo centering of November 30 (`38a07af`),
+which no uploaded build carries yet. `WWW_SOURCE_FDROID.txt` pins `5c876ea`,
+the F-Droid line (`8c93811`) plus the same seven fixes; F-Droid 1.0.19 (44)
+was built from `3b03a13`.
 [The README](../README.md#updating-the-games) lists what it adds. The app opens straight to the board and keeps its short
 tutorial behind ? → Play (**Show the tutorial**); the web game opens the
 board too and has no tutorial. Both use the same ? settings sheet.

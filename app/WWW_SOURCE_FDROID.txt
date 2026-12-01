@@ -8,8 +8,8 @@
 # then refresh this file. scripts/smoke.sh verifies these checksums.
 
 source_repo   https://github.com/lukeslp/hexsweeper
-source_commit 3b03a13a4646858908e1c8b758f851140d8e5f03
+source_commit 5c876ea661edc221df2a44cefd21bcf22dc1071f
 
-0ca8698a4a9a1074c5b5018eeec3752265c59045bfcf27ad734b1129a4b0a904  index.html
+c0cbce2d21c168b2594b879a2890f491e4a030c056cc9c157ea79b3f95c44e0e  index.html
 4ed732a127c51d21ad46f25d195be421f32fb6e525ae6df2ced7fc8beb2a1dc6  notices.html
 19096c87fedcfe9389e8a597c57a01417704a4f28ba93fc87b3f5445488fd1fb  wheel.html
