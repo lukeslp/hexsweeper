@@ -245,7 +245,7 @@ the exact `WWW_SOURCE.txt` commit of this repository and regenerates the
 payload, so a stale `www/` fails the build. `WWW_SOURCE.txt` identifies the
 exact commit used for this snapshot.
 
-The current payload pins `9511303`, a bounded maintenance line on the
+The current payload pins `38a07af`, a bounded maintenance line on the
 `c91cd20` snapshot (the October 7, 2026 baseline with the focus fixes, opening
 straight to the board). It adds, and nothing else:
 
@@ -282,9 +282,15 @@ straight to the board). It adds, and nothing else:
   November 26, 2026): drag is a trackball. The point under the finger stays
   under it at any tilt and through the poles, and near and past the rim the
   turn eases to the center's speed instead of lurching.
+- main's `139ae80`, ported by hand (`38a07af`, November 30, 2026): on a
+  folded iPhone Duo's front screen, where a column beside the corner camera
+  is reserved, the sphere, the count, the end banner and the lost-run Undo
+  center on the width between the side safe areas instead of the whole
+  window, and the bar sits where the other Minimal games' toolbars sit.
+  No released or uploaded build carries it yet.
 
-`www-fdroid/` pins `3b03a13`: `8c93811` (the F-Droid change: no photo
-themes, no screenshot) plus the same six fixes. Its themes have no
+`www-fdroid/` pins `5c876ea`: `8c93811` (the F-Droid change: no photo
+themes, no screenshot) plus the same seven fixes. Its themes have no
 photograph, so the Android field change leaves them as they were; it is
 carried so both lines keep one engine.
 

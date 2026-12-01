@@ -29,6 +29,10 @@ body {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   height: 100vh; margin: 0; overflow: hidden; user-select: none; touch-action: none;
   color: var(--text-main);
+  /* The board centers between the side safe areas (a folded iPhone Duo keeps
+     a column beside its camera); core.js fits it to the same width. */
+  box-sizing: border-box; width: 100%;
+  padding: 0 env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px);
 }
 
 /* End of a run: one short line and a Play again disc. On the public route the
@@ -36,7 +40,7 @@ body {
    these rules only stand it up on frameless pages such as the lab. */
 :root { --ink: #4a5568; --bg: #e0e5ec; }
 .end-note {
-  position: fixed; left: 50%; transform: translateX(-50%);
+  position: fixed; left: calc(50% + (env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)) / 2); transform: translateX(-50%);
   bottom: calc(var(--control-next-bottom, 96px) + 76px);
   margin: 0; z-index: 55; pointer-events: none; white-space: nowrap;
   font: 600 1.05rem/1.2 "IBM Plex Sans", system-ui, sans-serif; letter-spacing: -0.01em;
