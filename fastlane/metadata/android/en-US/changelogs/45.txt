@@ -1,0 +1,1 @@
+Until you pick a theme, the sphere is Light or Dark to match your device, and it switches when the device does. A Light or Dark saved by an earlier version now follows the device as well; pick it again in Themes to keep it. Other themes stay as they were.

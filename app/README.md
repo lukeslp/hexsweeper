@@ -71,6 +71,28 @@ neither updates the other, and a saved board, best times and settings do not
 move between them. The FileProvider authority and the Share plugin follow the
 id; the app has no deep links or asset links to follow it.
 
+## Android 1.0.20 (45) and 1.0.21 (46), December 1, 2026
+
+Light and Dark follow the system (main's PR 56): until the player picks a
+theme, the sphere starts on Light or Dark as the device is set and switches
+when the device does. A Light or Dark stored by an earlier version counts as
+not picked, so it follows the device too; any other stored theme is kept.
+The direct, Google Play and Amazon build is 1.0.20 (45), built from the
+commit that sets 45, whose `www/` comes from `e31f14c`. 1.0.21 (46) is the
+F-Droid build, built from the next commit, whose `www-fdroid/` comes from
+`703badc`; `v1.0.21` goes on that commit. Neither carries a change to the
+Android shell. The folded iPhone Duo centering in the same payloads (PR 54)
+changes nothing here, because the shell keeps the page clear of cutouts and
+system bars (the page reads all four safe-area insets as 0), except that the
+bar sits 2 px nearer the sides and the bottom. The More games links of PR 56
+are in the iOS shell only.
+
+Checked on a Pixel 9a (Android 17) with debug builds of `1d3fa9f` and main
+under the Play id: the WebView reports the system's dark setting; Dark stored
+by the old build follows a light system after the update; switching the
+system while the game is open switches the sphere; a theme picked in the new
+build stays through a system switch and a relaunch.
+
 ## Android 1.0.18 (43) and 1.0.19 (44), iOS 1.0.4 (72), November 26, 2026
 
 The trackball drag from the web (main's PR 47): drag the sphere and the spot
