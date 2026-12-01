@@ -1812,21 +1812,64 @@
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      state.centerX = w / 2;
+      // The canvas keeps the whole window so a theme's backdrop still reaches
+      // every edge, but the sphere is centered and sized on the width between
+      // the side safe areas. A folded iPhone Duo reserves a full-height column
+      // beside its corner camera (about 84 of 466 pt): centered on the window
+      // the sphere ran under it and sat off-center against the bar below.
+      const inset = readSideInsets();
+      const safeW = Math.max(1, w - inset.left - inset.right);
+      state.centerX = inset.left + safeW / 2;
       state.centerY = h / 2;
       // Portrait phones: the short edge is the width and the flower must fit
       // inside the sphere, so let the sphere take more of it (~86% at the
       // default zoom) instead of the desktop-tuned 70%. Tall margins above
       // and below stay free for the tap-outside menu gesture.
-      const portraitPhone = h > w * 1.25 && w <= 600;
+      const portraitPhone = h > safeW * 1.25 && safeW <= 600;
       state.baseScale = portraitPhone
-        ? w * 0.52
-        : Math.min(w, h) * BASE_SCALE_FRAC;
+        ? safeW * 0.52
+        : Math.min(safeW, h) * BASE_SCALE_FRAC;
       state.scale = state.baseScale * state.zoomFactor;
       state.projectedCache = null;
       state.canvasCssW = w;
       state.canvasCssH = h;
       state.canvasDpr = dpr;
+      state.canvasInsetL = inset.left;
+      state.canvasInsetR = inset.right;
+    }
+
+    /**
+     * Left and right safe-area insets in CSS px, read from a hidden probe
+     * whose width and height are the two env() values (0 where the browser
+     * has none). WebKit can deliver the insets after the first layout with no
+     * resize event, so the probe is also watched: a change re-measures.
+     */
+    let insetProbe = null;
+    function readSideInsets() {
+      if (!insetProbe && document.body && typeof document.createElement === "function") {
+        const probe = document.createElement("div");
+        // A page without layout (a test's stand-in document) has no insets.
+        if (!probe || !probe.style || typeof probe.getBoundingClientRect !== "function") {
+          return { left: 0, right: 0 };
+        }
+        insetProbe = probe;
+        insetProbe.setAttribute("aria-hidden", "true");
+        insetProbe.style.cssText =
+          "position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;" +
+          "width:env(safe-area-inset-left,0px);height:env(safe-area-inset-right,0px);";
+        document.body.appendChild(insetProbe);
+        if (typeof ResizeObserver === "function") {
+          new ResizeObserver(() => {
+            const now = readSideInsets();
+            if (now.left !== state.canvasInsetL || now.right !== state.canvasInsetR) {
+              resizeSoon();
+            }
+          }).observe(insetProbe);
+        }
+      }
+      if (!insetProbe) return { left: 0, right: 0 };
+      const box = insetProbe.getBoundingClientRect();
+      return { left: box.width || 0, right: box.height || 0 };
     }
 
     /** Cheap per-frame guard: the element's size is the truth, the bitmap follows. */
@@ -1842,6 +1885,7 @@
         w === state.canvasCssW &&
         h === state.canvasCssH &&
         dpr === state.canvasDpr &&
+        sameSideInsets() &&
         canvas.width === Math.round(w * dpr) &&
         canvas.height === Math.round(h * dpr)
       ) {
@@ -1849,6 +1893,11 @@
       }
       resize();
       return true;
+    }
+
+    function sameSideInsets() {
+      const inset = readSideInsets();
+      return inset.left === state.canvasInsetL && inset.right === state.canvasInsetR;
     }
 
     /** Orientation changes settle over a frame or two on iOS; measure again. */
@@ -3852,9 +3901,10 @@
        *
        * state.centerX/centerY/scale are CSS pixels; canvas.width/height are
        * device pixels, so everything is converted through dpr before it can
-       * index into the bitmap. centerX is w/2, which recovers dpr without
-       * reading devicePixelRatio again — the canvas may have been sized under
-       * a different one.
+       * index into the bitmap. The bitmap over the width it was sized for
+       * recovers dpr without reading devicePixelRatio again — the canvas may
+       * have been sized under a different one. (centerX is not w/2 where a
+       * side safe area moves the sphere.)
        */
       // Leaves ~190px under the sphere for the caption block.
       const margin = 110;
@@ -3862,7 +3912,7 @@
       const sw = canvas.width;
       const sh = canvas.height;
       if (sw > 0 && sh > 0) {
-        const dpr = state.centerX > 0 ? sw / (state.centerX * 2) : 1;
+        const dpr = state.canvasCssW > 0 ? sw / state.canvasCssW : 1;
         const half = Math.max(1, state.scale * dpr * 1.16);
         let cropW = Math.min(sw, half * 2);
         let cropH = Math.min(sh, half * 2);
