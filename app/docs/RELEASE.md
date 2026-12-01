@@ -102,10 +102,9 @@ targeting API 36 with minimum API 24: the F-Droid build of December 1, 2026,
 the commit to tag `v1.0.21`. The direct, Google Play and Amazon files come
 from the commit before it, which sets `1.0.20 (45)` and carries the same
 payloads (37, 38, 40, 41, 42, 44 and 46 are the F-Droid build's; a direct
-build at 46 would give one code two files). Until 1.0.20 (45) is signed and
-published, the direct download serves `1.0.18 (43)`, dated November 29, 2026;
-Amazon serves `1.0.14 (39)`; the September 4 Amazon submission recorded
-below was `1.0.4 (29)`.
+build at 46 would give one code two files). The direct download serves
+`1.0.20 (45)`, dated December 1, 2026; Amazon serves `1.0.14 (39)`; the
+September 4 Amazon submission recorded below was `1.0.4 (29)`.
 
 1.0.20 (45) and 1.0.21 (46) bring the payloads pinned above to Android: Light
 and Dark follow the system until a theme is picked. The folded iPhone Duo
@@ -113,6 +112,22 @@ centering in the same payloads changes nothing on Android, where the shell
 keeps the page clear of cutouts and system bars, apart from the bar sitting
 2 px wider and 2 px lower. The More games links of the same day are in the
 iOS shell only.
+
+The owner signed the December 1 builds the same day, outside this repository,
+with the same release certificate.
+
+| File | Version | Built from | SHA-256 |
+|---|---|---|---|
+| `hexsweeper-1.0.20-45.apk` (direct download, Amazon) | 1.0.20 (45) | `bc1af5f` | `0a1d6b50038700a7b9dd089a3e68fd8a35b59ecf952b56db8fddf4e800ca4c26` |
+| Google Play bundle | 1.0.20 (45) | `bc1af5f` | `9ec6ac0c8d08edd87dd134ebed199ee479c9ef508a0b0abac77be152213441c1` |
+| `hexsweeper-1.0.21.apk` (F-Droid, on the `v1.0.21` release) | 1.0.21 (46) | `95f0275` | `706c1e1c8fc8730a94b1defc3410e4412d88d4069f35eccd845ac84e714730f3` |
+
+The unsigned F-Droid build of `95f0275` is
+`04eed0704bf560f3d4304e006578dbdbe4067b51d2fad373e9e630fc61387240`, the same
+on the build machine and in this repository's CI. On December 1 the direct
+download and the project's own F-Droid repository moved to 1.0.20 (45), the
+GitHub release `v1.0.21` was published (which made the tag), and the Play
+bundle was staged for the owner's upload.
 
 The owner signed the November 26 builds on November 29, 2026, outside this
 repository. All three Android files carry the release certificate, SHA-256

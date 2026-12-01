@@ -93,6 +93,15 @@ by the old build follows a light system after the update; switching the
 system while the game is open switches the sphere; a theme picked in the new
 build stays through a system switch and a relaunch.
 
+The owner signed the three files on December 1, 2026; hashes are in
+[docs/RELEASE.md](docs/RELEASE.md). The same day the direct download and the
+hosted F-Droid repository moved to 45 (the repository keeps 39, 43 and 45),
+the GitHub release `v1.0.21` carrying `hexsweeper-1.0.21.apk` was published,
+and the Google Play bundle was staged for the owner to upload. An Android 16
+tablet took 45 over 43 in place, kept its saved board and followed the
+system's dark mode. Amazon still serves 1.0.14 (39); 45 is its next update,
+after the Fire-tablet checks.
+
 ## Android 1.0.18 (43) and 1.0.19 (44), iOS 1.0.4 (72), November 26, 2026
 
 The trackball drag from the web (main's PR 47): drag the sphere and the spot
@@ -370,8 +379,9 @@ uses the Fire-tuned path for both direct and ambient XL rotation. See
 was accepted for review at 08:54 AM PDT. That historical receipt does not
 establish the current Amazon review state.
 
-The direct download page serves signed `1.0.18 (43)`, dated November 29,
-2026. Earlier it served `1.0.11 (36)`, dated November 14, and `1.0.6 (31)`,
+The direct download page serves signed `1.0.20 (45)`, dated December 1,
+2026. Earlier it served `1.0.18 (43)`, dated November 29, `1.0.11 (36)`,
+dated November 14, and `1.0.6 (31)`,
 dated November 3. The download moved to `1.0.5 (30)` on October 2, 2026 with web payload
 `7ece656`, so dragging the sphere follows the finger on both axes, as on
 iPhone. Amazon now serves `1.0.14 (39)`.
