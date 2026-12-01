@@ -289,8 +289,8 @@ straight to the board). It adds, and nothing else:
   window, and the bar sits where the other Minimal games' toolbars sit.
   It is in iOS build 73. In the iOS app it no longer applies from the next
   build on: the bridge view controller cancels the side safe-area insets in
-  portrait (`fillSideInsets` in `ios/App/App/AppDelegate.swift`, November 30,
-  2026), so the page sees none and the sphere and the bar use the whole
+  portrait (`fillScreen` in `ios/App/App/AppDelegate.swift`, November 30,
+  2026; the bottom inset too), so the sphere and the bar use the whole
   front screen, column included. A browser on the folded Duo still gets the
   safe-width centering.
 
