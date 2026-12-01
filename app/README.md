@@ -245,7 +245,7 @@ the exact `WWW_SOURCE.txt` commit of this repository and regenerates the
 payload, so a stale `www/` fails the build. `WWW_SOURCE.txt` identifies the
 exact commit used for this snapshot.
 
-The current payload pins `38a07af`, a bounded maintenance line on the
+The current payload pins `e31f14c`, a bounded maintenance line on the
 `c91cd20` snapshot (the October 7, 2026 baseline with the focus fixes, opening
 straight to the board). It adds, and nothing else:
 
@@ -293,9 +293,14 @@ straight to the board). It adds, and nothing else:
   2026; the bottom inset too), so the sphere and the bar use the whole
   front screen, column included. A browser on the folded Duo still gets the
   safe-width centering.
+- main's `d2355b1`, ported by hand (`e31f14c`, December 1, 2026): until the
+  player picks a theme, the sphere starts on Light or Dark as the system is
+  set and switches with it. A stored Light or Dark from before counts as not
+  chosen; any other stored theme is kept. No released or uploaded build
+  carries it yet.
 
-`www-fdroid/` pins `5c876ea`: `8c93811` (the F-Droid change: no photo
-themes, no screenshot) plus the same seven fixes. Its themes have no
+`www-fdroid/` pins `703badc`: `8c93811` (the F-Droid change: no photo
+themes, no screenshot) plus the same eight fixes. Its themes have no
 photograph, so the Android field change leaves them as they were; it is
 carried so both lines keep one engine.
 
