@@ -764,6 +764,10 @@
   }
 
   const THEME_STORAGE_KEY = "hexsweeper-sphere-theme-v6";
+  // Set once the player picks a theme. Without it, Light and Dark follow the
+  // system setting; a stored Light or Dark from before this key existed counts
+  // as not chosen.
+  const THEME_CHOSEN_KEY = "hexsweeper-sphere-theme-chosen-v1";
   const SIZE_STORAGE_KEY = "hexsweeper-sphere-size-v2";
   const NEST_STORAGE_KEY = "hexsweeper-sphere-nest-v1";
   const COUNT_STYLE_STORAGE_KEY = "hexsweeper-sphere-countstyle-v1";
@@ -1039,9 +1043,33 @@
           localStorage.getItem("hexsweeper-sphere-theme-v5") ||
           localStorage.getItem("hexsweeper-sphere-theme-v4") ||
           localStorage.getItem("hexsweeper-sphere-theme-v3");
-        if (id && THEMES.some((t) => t.id === id)) return id;
+        if (id && THEMES.some((t) => t.id === id)) {
+          const plain = id === THEME_LIGHT.id || id === THEME_DARK.id;
+          if (!plain || localStorage.getItem(THEME_CHOSEN_KEY) === "1") return id;
+        }
+      } catch (_) {}
+      return systemThemeId();
+    }
+
+    /** Light or Dark, as the system is set; Light where that cannot be read. */
+    function systemThemeId() {
+      try {
+        if (global.matchMedia && global.matchMedia("(prefers-color-scheme: dark)").matches) {
+          return THEME_DARK.id;
+        }
       } catch (_) {}
       return DEFAULT_THEME.id;
+    }
+
+    /** True until the player picks a theme: the theme then tracks the system. */
+    function themeFollowsSystem() {
+      try {
+        if (localStorage.getItem(THEME_CHOSEN_KEY) === "1") return false;
+      } catch (_) {
+        return false;
+      }
+      const id = currentThemeDef().id;
+      return id === THEME_LIGHT.id || id === THEME_DARK.id;
     }
 
     function readStoredCountStyle() {
@@ -1635,9 +1663,12 @@
       ensureGlobeForTheme(def);
       bakeGlobeTileColors();
       syncChromeTheme();
-      try {
-        localStorage.setItem(THEME_STORAGE_KEY, def.id);
-      } catch (_) {}
+      if (!optsApply.system) {
+        try {
+          localStorage.setItem(THEME_STORAGE_KEY, def.id);
+          localStorage.setItem(THEME_CHOSEN_KEY, "1");
+        } catch (_) {}
+      }
       scheduleFrame();
     }
 
@@ -6542,6 +6573,18 @@
       if (document.visibilityState === "hidden") persistNow();
     });
     resize();
+
+    // Until the player picks a theme, Light and Dark follow the system as it changes.
+    try {
+      const scheme = global.matchMedia && global.matchMedia("(prefers-color-scheme: dark)");
+      if (scheme && scheme.addEventListener) {
+        scheme.addEventListener("change", () => {
+          if (!themeFollowsSystem()) return;
+          const i = THEMES.findIndex((t) => t.id === systemThemeId());
+          if (i >= 0 && i !== themeIndex) applyTheme(i, { system: true });
+        });
+      }
+    } catch (_) {}
 
     // Deep-link theme: ?theme=light|dark|mercury|… (registered ids only)
     try {
