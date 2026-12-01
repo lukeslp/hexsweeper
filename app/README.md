@@ -287,7 +287,12 @@ straight to the board). It adds, and nothing else:
   is reserved, the sphere, the count, the end banner and the lost-run Undo
   center on the width between the side safe areas instead of the whole
   window, and the bar sits where the other Minimal games' toolbars sit.
-  No released or uploaded build carries it yet.
+  It is in iOS build 73. In the iOS app it no longer applies from the next
+  build on: the bridge view controller cancels the side safe-area insets in
+  portrait (`fillScreen` in `ios/App/App/AppDelegate.swift`, November 30,
+  2026; the bottom inset too), so the sphere and the bar use the whole
+  front screen, column included. A browser on the folded Duo still gets the
+  safe-width centering.
 
 `www-fdroid/` pins `5c876ea`: `8c93811` (the F-Droid change: no photo
 themes, no screenshot) plus the same seven fixes. Its themes have no
