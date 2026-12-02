@@ -2202,6 +2202,11 @@ window.HEXSWEEPER_WHEEL_HREF = "https://dr.eamer.dev/games/hexsweeper/wheel/";
 (function (global) {
   "use strict";
 
+  // Play counts on the web pages, as Slant keeps them: one GoatCounter event
+  // for each cleared sphere and each restart of a begun board. The app payloads
+  // load no counter, so window.goatcounter is undefined there and this does nothing.
+  function tally(name){try{window.goatcounter&&window.goatcounter.count&&window.goatcounter.count({path:'hexsweeper/'+name,title:'Hexsweeper '+name,event:true});}catch(_){}}
+
   /**
    * Board sizes (Goldberg dual faces = 10n²+2), mines ≈17%.
    * XS=162 · S=362 · M=1002 · L=1442 · XL=2252.
@@ -3127,6 +3132,8 @@ window.HEXSWEEPER_WHEEL_HREF = "https://dr.eamer.dev/games/hexsweeper/wheel/";
       variant && typeof variant.id === "string" && variant.id
         ? variant.id
         : runKind;
+    // A board in the play counts is its surface and size ("sphere-medium"), never a seed.
+    const tallyBoard = () => variantId + "-" + state.difficulty;
 
     function createRunId() {
       if (variant && typeof opts.createRunId === "function") {
@@ -3920,6 +3927,7 @@ window.HEXSWEEPER_WHEEL_HREF = "https://dr.eamer.dev/games/hexsweeper/wheel/";
       // Same size already — no wipe (S/M/L keys while already there).
       if (val === state.difficulty && restart !== false) return true;
       // No browser confirm — size button is the deliberate wipe (same as Reset).
+      if (restart !== false && !state.isFirstClick && !state.won) tally("restart/" + tallyBoard());
       state.difficulty = val;
       syncSizeChrome();
       try {
@@ -3946,6 +3954,8 @@ window.HEXSWEEPER_WHEEL_HREF = "https://dr.eamer.dev/games/hexsweeper/wheel/";
 
     function requestReset(optsReset) {
       // Reset control is intentional — no window.confirm dialog.
+      // A begun board that was not cleared counts as a restart (a lost one too).
+      if (!state.isFirstClick && !state.won) tally("restart/" + tallyBoard());
       hideBanner();
       resetGame();
       if (typeof showCountStyleToast === "function") {
@@ -6047,6 +6057,7 @@ window.HEXSWEEPER_WHEEL_HREF = "https://dr.eamer.dev/games/hexsweeper/wheel/";
       stopTimer();
       state.lastBest = null;
       if (won) recordBestTime();
+      if (won) tally("solve/" + tallyBoard());
       callVariant("terminal", { won, outcome: won ? "win" : "loss" });
       if (!won) {
         startLoseFx(state.detonatorIdx >= 0 ? state.detonatorIdx : 0);

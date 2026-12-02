@@ -201,6 +201,7 @@ function createHarness(options) {
     innerWidth: 800,
     innerHeight: 600,
   };
+  if (options.goatcounter) sandbox.goatcounter = options.goatcounter;
   sandbox.window = sandbox;
   sandbox.global = sandbox;
   vm.createContext(sandbox);
@@ -1324,6 +1325,98 @@ test("contains terminal hook failures and persists a recoverable terminal record
   assert.strictEqual(saved.runId, "run-terminal-errors");
   assert.strictEqual(saved.completionEmitted, true);
   assert.strictEqual(saved.variant, null);
+});
+
+// Play counts: a stand-in for the page's GoatCounter records each event.
+function countedHarness(options) {
+  const tallies = [];
+  const harness = createHarness(Object.assign({
+    goatcounter: { count: (event) => tallies.push(plain(event)) },
+  }, options));
+  return Object.assign(harness, { tallies });
+}
+
+function canonicalRun(overrides) {
+  return begunRun(Object.assign({
+    kind: "sphere",
+    runId: undefined,
+    completionEmitted: undefined,
+    variant: undefined,
+  }, overrides));
+}
+
+const counted = (name) => ({
+  path: `hexsweeper/${name}`,
+  title: `Hexsweeper ${name}`,
+  event: true,
+});
+
+test("counts a cleared sphere once, by surface and size", () => {
+  const { api, tallies } = countedHarness();
+  assert.strictEqual(api.applyRunState(canonicalRun({ revealed: [0, 1] })), true);
+  assert.deepStrictEqual(tallies, []);
+  assert.strictEqual(api.digAt(2), true);
+  assert.strictEqual(api.getState().won, true);
+  assert.deepStrictEqual(tallies, [counted("solve/sphere-xsmall")]);
+  assert.strictEqual(api.digAt(2), false);
+  api.reset();
+  assert.deepStrictEqual(tallies, [counted("solve/sphere-xsmall")]);
+});
+
+test("counts nothing when a finished sphere is restored", () => {
+  const sessionStorage = memoryStorage({
+    "hexsweeper-sphere-run-v2": JSON.stringify(
+      canonicalRun({ over: true, won: true, revealed: [0, 1, 2] })
+    ),
+  });
+  const { api, tallies } = countedHarness({ sessionStorage });
+  assert.strictEqual(api.getState().won, true);
+  api.reset();
+  assert.deepStrictEqual(tallies, []);
+});
+
+test("counts a restart of a begun or lost board, not of an untouched one", () => {
+  const { api, tallies } = countedHarness();
+  api.reset();
+  assert.deepStrictEqual(tallies, []);
+  assert.strictEqual(api.applyRunState(canonicalRun({ revealed: [0] })), true);
+  api.reset();
+  assert.deepStrictEqual(tallies, [counted("restart/sphere-xsmall")]);
+  api.reset();
+  assert.strictEqual(tallies.length, 1);
+  assert.strictEqual(api.applyRunState(canonicalRun({ revealed: [0] })), true);
+  assert.strictEqual(api.digAt(3), true);
+  assert.strictEqual(api.getState().won, false);
+  assert.strictEqual(tallies.length, 1);
+  api.reset();
+  assert.deepStrictEqual(tallies.slice(1), [counted("restart/sphere-xsmall")]);
+});
+
+test("counts a size change on a begun board as a restart of the old size", () => {
+  const { api, tallies } = countedHarness();
+  assert.strictEqual(api.applyRunState(canonicalRun({ revealed: [0] })), true);
+  api.setSize("easy");
+  assert.deepStrictEqual(tallies, [counted("restart/sphere-xsmall")]);
+  api.setSize("medium");
+  assert.strictEqual(tallies.length, 1);
+});
+
+test("counts a variant's win under the variant's id", () => {
+  const variant = {
+    id: "glitch-sphere",
+    importState: () => true,
+    exportState: () => ({ active: false }),
+    flag({ endRun }) {
+      endRun("win");
+    },
+    useDefaultWin: () => false,
+  };
+  const { api, tallies } = countedHarness({
+    boot: variantBoot(variant, { createRunId: () => "run-counted" }),
+  });
+  assert.strictEqual(api.applyRunState(begunRun({ runId: "run-counted" })), true);
+  assert.strictEqual(api.flagAt(2), true);
+  assert.deepStrictEqual(tallies, [counted("solve/glitch-sphere-xsmall")]);
 });
 
 if (failures) {
