@@ -260,10 +260,11 @@ try {
     "about:blank",
   ], { stdio: "ignore" });
 
+  // On a fresh CI runner the first start has taken over 30 s while Chrome is read from a cold disk.
   const debugPort = await waitFor(async () => {
     const raw = await readFile(join(profile, "DevToolsActivePort"), "utf8");
     return Number(raw.split("\n", 1)[0]) || 0;
-  }, "Chrome did not expose DevTools");
+  }, "Chrome did not expose DevTools", 120000);
   const target = await waitFor(async () => {
     const pages = await (await fetch(`http://127.0.0.1:${debugPort}/json/list`)).json();
     return pages.find((page) => page.type === "page" && page.webSocketDebuggerUrl);
