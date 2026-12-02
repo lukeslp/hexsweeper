@@ -245,6 +245,10 @@ try {
   profile = await mkdtemp(join(tmpdir(), "hexsweeper-drag-"));
   chrome = spawn(chromePath, [
     "--headless=new",
+    // A real window at least the size of the emulated phone. Headless Chrome
+    // on macOS opens 756x556 by default, and there Input.synthesizeTapGesture
+    // refuses the tap at the sphere's centre with "Position out of bounds".
+    "--window-size=390,844",
     "--use-gl=angle",
     "--use-angle=swiftshader",
     "--enable-unsafe-swiftshader",
