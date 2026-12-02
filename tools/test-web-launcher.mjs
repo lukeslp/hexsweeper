@@ -278,7 +278,8 @@ async function infiniteLookBrowser() {
   ], { stdio: "ignore" });
   let socket;
   try {
-    const debugPort = await waitFor(async () => Number((await readFile(join(profile, "DevToolsActivePort"), "utf8")).split("\n", 1)[0]) || 0, "Chrome did not expose DevTools");
+    // On a fresh CI runner the first start has taken over 30 s while Chrome is read from a cold disk.
+    const debugPort = await waitFor(async () => Number((await readFile(join(profile, "DevToolsActivePort"), "utf8")).split("\n", 1)[0]) || 0, "Chrome did not expose DevTools", 120000);
     const target = await waitFor(async () => (await (await fetch(`http://127.0.0.1:${debugPort}/json/list`)).json()).find((t) => t.type === "page" && t.webSocketDebuggerUrl), "Chrome did not create a page");
     socket = new WebSocket(target.webSocketDebuggerUrl);
     await new Promise((done, fail) => {
