@@ -10,7 +10,6 @@
  *   fails this test loudly instead of silently skipping it.
  * Inputs: wheel/sphere.js. Outputs: process exit 0/1 plus a per-case log.
  * Run: node wheel/test-drowned-blast.js
- * Author: Luke Steuber <luke@lukesteuber.com>
  */
 "use strict";
 

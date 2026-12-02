@@ -1,7 +1,6 @@
 /**
  * File Purpose: Flat hex-grid route-blocking game for Catch the Monkey.
  * Primary Functions: buildGarden, shortestEscape, closeHex, draw.
- * Author: Luke Steuber <luke@lukesteuber.com>
  */
 (function () {
   "use strict";

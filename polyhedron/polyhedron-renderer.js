@@ -4,7 +4,6 @@
  * Primary Functions/Classes: PolyhedronRenderer.
  * Inputs: DodecaLayout solid + DodecaCampaign state. Outputs: whole-solid
  * overview, face-focus transition, active micro-board picking and orbit.
- * Author: Luke Steuber <luke@lukesteuber.com>
  */
 (function (global) {
   "use strict";

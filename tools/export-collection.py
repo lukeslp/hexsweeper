@@ -620,9 +620,9 @@ EXPERIMENTS = [
         "dockMode": "lid",
         "ogImage": f"{OG}/sphere-og.png",
     },
-    # Model-authored unique takes (specs from Kimi / Claude / Muse; wired via ?take=)
+    # Visual studies (wired via ?take=)
     {
-        "id": "sphere-kimi",
+        "id": "sphere-moon-ink",
         "title": "Moon Ink Orrery",
         "ogTitle": "Hexsweeper 3D — Moon Ink Orrery",
         "ogDescription": "Hex minesweeper on a Goldberg sphere, restyled as an ink-brushed lunar orrery.",
@@ -630,9 +630,9 @@ EXPERIMENTS = [
         "blurb": "Paper-moon shells over indigo void, vermillion flags, and brush-weight rings that thicken with danger.",
         "filter": "sphere take moon ink orrery lunar calligraphy codepen",
         "swatch": ("#0c0f1d", "#e8e4d8", "#7dd3c0", "#c9372c"),
-        "file": "sphere-kimi.html",
-        "href": "sphere-kimi.html",
-        "take": "kimi-moon-ink-orrery",
+        "file": "sphere-moon-ink.html",
+        "href": "sphere-moon-ink.html",
+        "take": "moon-ink-orrery",
         "source": "sphere",
         "css": ["dev-chrome.css", "quiet-chrome.css"],
         "scripts": ["hexasphere.js", "sphere.js", "mirror-material.js", "quiet-chrome.js"],
@@ -640,7 +640,7 @@ EXPERIMENTS = [
         "ogImage": f"{OG}/sphere-og.png",
     },
     {
-        "id": "sphere-claude",
+        "id": "sphere-amber-codex",
         "title": "Amber Codex",
         "ogTitle": "Hexsweeper 3D — Amber Codex",
         "ogDescription": "A hex-tile minesweeper on a Goldberg sphere, like a scholar's annotated globe.",
@@ -648,9 +648,9 @@ EXPERIMENTS = [
         "blurb": "Lacquered amber shells, parchment wells, sealing-wax flags, and an amber survey pulse.",
         "filter": "sphere take amber codex scholarly parchment codepen",
         "swatch": ("#1c1f2b", "#4a3f2f", "#d4a240", "#e8dcc8"),
-        "file": "sphere-claude.html",
-        "href": "sphere-claude.html",
-        "take": "claude-amber-codex",
+        "file": "sphere-amber-codex.html",
+        "href": "sphere-amber-codex.html",
+        "take": "amber-codex",
         "source": "sphere",
         "css": ["dev-chrome.css", "quiet-chrome.css"],
         "scripts": ["hexasphere.js", "sphere.js", "mirror-material.js", "quiet-chrome.js"],
@@ -658,7 +658,7 @@ EXPERIMENTS = [
         "ogImage": f"{OG}/sphere-og.png",
     },
     {
-        "id": "sphere-muse",
+        "id": "sphere-starlit-void",
         "title": "Starlit Void",
         "ogTitle": "Hexsweeper 3D — Starlit Void",
         "ogDescription": "Hexsweeper's Goldberg sphere adrift in a soft void — a constellation to chart.",
@@ -666,9 +666,9 @@ EXPERIMENTS = [
         "blurb": "Brushed-slate shell in deep void, coral lighthouse flags, starlight rings, and count-tint wells.",
         "filter": "sphere take constellation void starlit cosmic codepen",
         "swatch": ("#0b1020", "#2e3a52", "#8bb8ff", "#ff8a6b"),
-        "file": "sphere-muse.html",
-        "href": "sphere-muse.html",
-        "take": "muse-constellation-void",
+        "file": "sphere-starlit-void.html",
+        "href": "sphere-starlit-void.html",
+        "take": "constellation-void",
         "source": "sphere",
         "css": ["dev-chrome.css", "quiet-chrome.css"],
         "scripts": ["hexasphere.js", "sphere.js", "mirror-material.js", "quiet-chrome.js"],
@@ -969,7 +969,6 @@ def banner(theme: dict) -> str:
             "  Stack: Vanilla HTML, CSS, and JavaScript; Canvas 2D; no external libraries.",
             f"  Source: {PUBLIC_BASE}/theme-{theme['id']}.html",
             "  License: MIT",
-            "  Author: Luke Steuber",
             "  Note: Self-contained collection export. Live multi-theme game:",
             "        https://dr.eamer.dev/games/hexsweeper/",
             "-->",
@@ -989,7 +988,7 @@ def skin_banner(skin: dict) -> str:
             f"  Techniques: {techniques or 'visual study'}.",
             "  Stack: Vanilla HTML, CSS, and JavaScript; Canvas 2D; no external libraries.",
             f"  Source: {PUBLIC_BASE}/skin-{skin['id']}.html",
-            "  License: MIT · Author: Luke Steuber",
+            "  License: MIT",
             "  Note: Self-contained collection export. Regenerate: python3 tools/export-collection.py",
             "-->",
         )
@@ -1260,7 +1259,7 @@ def sphere_banner(exp: dict) -> str:
             f"  Stack: {stack}",
             f"  Source: {PUBLIC_BASE}/{exp['file']}",
             f"  Live: {live_url}",
-            "  License: MIT · Author: Luke Steuber",
+            "  License: MIT",
             "  Note: Self-contained collection export for CodePen. Regenerate:",
             "        python3 tools/export-collection.py",
             "-->",
@@ -2447,8 +2446,7 @@ def write_index(themes: list[dict], skins: list[dict], experiments: list[dict] |
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Standalone Hexsweeper theme and lab one-pagers with copy-ready HTML by Luke Steuber.">
-<meta name="author" content="Luke Steuber">
+<meta name="description" content="Standalone Hexsweeper theme and lab one-pagers with copy-ready HTML.">
 <meta name="theme-color" content="#e8eaee">
 <link rel="canonical" href="{PUBLIC_BASE}/">
 <title>Hexsweeper Collection</title>
@@ -2518,7 +2516,7 @@ footer a{{color:var(--accent)}}
     </div>
   </section>{experiments_section}
   <!-- generated-hexsweeper-collection:end -->
-  <footer>By <a href="https://lukesteuber.com">Luke Steuber</a> · <a href="../LICENSE">MIT</a> · IBM Plex under <a href="../fonts/OFL.txt">OFL</a> · <a href="../choices.html">Choices hub</a></footer>
+  <footer><a href="../LICENSE">MIT</a> · IBM Plex under <a href="../fonts/OFL.txt">OFL</a> · <a href="../choices.html">Choices hub</a></footer>
 </main>
 <script>
 (function () {{
@@ -2559,6 +2557,33 @@ footer a{{color:var(--accent)}}
 </script>
 {GOATCOUNTER_TAG}
 </body>
+</html>
+"""
+
+
+STUDY_REDIRECTS = {
+    "sphere-kimi.html": "sphere-moon-ink.html",
+    "sphere-claude.html": "sphere-amber-codex.html",
+    "sphere-muse.html": "sphere-starlit-void.html",
+}
+
+
+def study_redirect(target: str) -> str:
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta http-equiv="refresh" content="0;url={target}">
+<title>Hexsweeper visual study</title>
+<script>
+const target = new URL({json.dumps(target)}, location.href);
+target.search = location.search;
+target.hash = location.hash;
+location.replace(target.href);
+</script>
+</head>
+<body><a href="{target}">Open the visual study</a></body>
 </html>
 """
 
@@ -2605,6 +2630,8 @@ def main() -> int:
     for exp in EXPERIMENTS:
         if exp.get("file"):
             planned[COLLECTION / exp["file"]] = export_sphere(exp)
+    for old, target in STUDY_REDIRECTS.items():
+        planned[COLLECTION / old] = study_redirect(target)
     planned[COLLECTION / "index.html"] = write_index(THEMES, skins, EXPERIMENTS)
     planned[ROOT / "index.html"] = export_sphere_web()
     planned[ROOT / "launcher.html"] = export_web_launcher()
@@ -2634,7 +2661,7 @@ def main() -> int:
     expected_theme = {f"theme-{t['id']}.html" for t in THEMES}
     expected_skin = {f"skin-{s['id']}.html" for s in skins}
     expected_exp = {e["file"] for e in EXPERIMENTS if e.get("file")}
-    expected_names = expected_theme | expected_skin | expected_exp | {"index.html"}
+    expected_names = expected_theme | expected_skin | expected_exp | set(STUDY_REDIRECTS) | {"index.html"}
     orphans = sorted(
         p
         for p in COLLECTION.glob("*.html")

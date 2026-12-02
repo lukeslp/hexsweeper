@@ -23,7 +23,6 @@
  * Soft/hard browser reload restores; only UX Reset (or size change) clears the run.
  * No window.confirm dialogs — Reset/size are deliberate. Welcome help only once, not over a restored run.
  * Flags: pure red fill only (no glyph); stand proud of the shell as pins.
- * Author: Luke Steuber <luke@lukesteuber.com>
  */
 (function (global) {
   "use strict";
@@ -373,7 +372,7 @@
   const DEFAULT_THEME = THEME_LIGHT;
 
   /**
-   * Model-authored one-pager takes (Kimi / Claude / Muse).
+   * Visual one-pager studies.
    * Applied via ?take=<id> or window.HEXSWEEPER_SPHERE_TAKE.
    */
   function paletteTheme(p) {
@@ -447,9 +446,8 @@
   }
 
   const SPHERE_TAKES = {
-    "kimi-moon-ink-orrery": {
-      id: "kimi-moon-ink-orrery",
-      author: "kimi",
+    "moon-ink-orrery": {
+      id: "moon-ink-orrery",
       title: "Hexsweeper 3D — Moon Ink Orrery",
       tagline:
         "Hex minesweeper on a Goldberg sphere, restyled as an ink-brushed lunar orrery.",
@@ -461,7 +459,7 @@
       ambientSpin: true,
       boardSizeDefault: "medium",
       theme: paletteTheme({
-        id: "kimi-moon-ink",
+        id: "moon-ink",
         name: "Moon Ink",
         field: "#0c0f1d",
         shell: "#e8e4d8",
@@ -479,9 +477,8 @@
         takeFlagHalo: true,
       }),
     },
-    "claude-amber-codex": {
-      id: "claude-amber-codex",
-      author: "claude",
+    "amber-codex": {
+      id: "amber-codex",
       title: "Hexsweeper 3D — Amber Codex",
       tagline:
         "A hex-tile minesweeper on a Goldberg sphere, like a scholar's annotated globe.",
@@ -493,7 +490,7 @@
       ambientSpin: true,
       boardSizeDefault: "medium",
       theme: paletteTheme({
-        id: "claude-amber",
+        id: "amber",
         name: "Amber Codex",
         field: "#1c1f2b",
         shell: "#4a3f2f",
@@ -509,9 +506,8 @@
         revealGlow: "#f5e6c8",
       }),
     },
-    "muse-constellation-void": {
-      id: "muse-constellation-void",
-      author: "muse",
+    "constellation-void": {
+      id: "constellation-void",
       title: "Hexsweeper 3D — Starlit Void",
       tagline:
         "Hexsweeper's Goldberg sphere adrift in a soft void — a constellation to chart.",
@@ -523,7 +519,7 @@
       ambientSpin: true,
       boardSizeDefault: "medium",
       theme: paletteTheme({
-        id: "muse-void",
+        id: "starlit-void",
         name: "Starlit Void",
         field: "#0b1020",
         shell: "#2e3a52",
@@ -3646,7 +3642,7 @@
         // Even spacing into ~72% of the face; outer ring near the rim.
         const inset = (k / (n + 0.85)) * 0.7;
         const ring = insetProjected(proj, inset);
-        // Kimi take: denser/heavier brush rings as count rises (calligraphy weight).
+        // Moon Ink study: denser/heavier brush rings as count rises (calligraphy weight).
         const lw = inkDepth
           ? Math.max(1.2, Math.min(3.4, outer * (0.04 + n * 0.01) - k * 0.003))
           : Math.max(1.1, Math.min(2.4, outer * (0.055 - k * 0.004)));
@@ -4191,7 +4187,7 @@
         let wellFill = empty
           ? T.tierEmpty || T.revealedEmpty
           : T.tierNumbered || T.revealed;
-        // Muse take: faint count-tint ramp on numbered wells.
+        // Starlit Void study: faint count-tint ramp on numbered wells.
         if (
           !empty &&
           T.takeCountTint &&
@@ -5791,7 +5787,7 @@
       }
     } catch (_) {}
 
-    // Model-authored takes (?take=… or window.HEXSWEEPER_SPHERE_TAKE).
+    // Visual studies (?take=… or window.HEXSWEEPER_SPHERE_TAKE).
     let activeTake = null;
     try {
       const fromWin =
@@ -5799,7 +5795,14 @@
           ? global.HEXSWEEPER_SPHERE_TAKE
           : null;
       const fromQs = new URLSearchParams(location.search).get("take");
-      const takeId = fromWin || fromQs;
+      // Keep saved links to the earlier study IDs working.
+      const legacyTakeIds = {
+        "kimi-moon-ink-orrery": "moon-ink-orrery",
+        "claude-amber-codex": "amber-codex",
+        "muse-constellation-void": "constellation-void",
+      };
+      const requestedTake = fromWin || fromQs;
+      const takeId = legacyTakeIds[requestedTake] || requestedTake;
       if (takeId && SPHERE_TAKES[takeId]) activeTake = SPHERE_TAKES[takeId];
     } catch (_) {}
 

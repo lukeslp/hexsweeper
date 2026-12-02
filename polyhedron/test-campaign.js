@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 /**
  * File Purpose: Geometry, panel-board, and campaign contract tests.
- * Author: Luke Steuber <luke@lukesteuber.com>
  */
 "use strict";
 

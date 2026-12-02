@@ -77,6 +77,8 @@ function startStaticServer() {
       response.writeHead(204, { "cache-control": "no-store" }).end();
       return;
     }
+    // Resolve absolute production asset paths against this checkout.
+    pathname = pathname.replace(/^\/games\/hexsweeper(?=\/)/, "");
     const relative = normalize(pathname).replace(/^[/\\]+/, "");
     let target = resolve(rootDir, relative);
     if (target !== rootDir && !target.startsWith(`${rootDir}/`)) {
@@ -128,7 +130,7 @@ async function staticFallback(baseUrl) {
   ).filter((asset) => !/^(?:https?:|#|mailto:)/.test(asset));
   assert.match(routeHtml, /aria-label=["']Glitch Sphere minesweeper board["']/i);
   assert.match(routeHtml, /role=["']status["']/i);
-  for (const route of ["/sphere/", "/glitch-sphere/", ...localAssets.map((asset) => `/glitch-sphere/${asset}`)]) {
+  for (const route of ["/sphere/", "/glitch-sphere/", ...localAssets.map((asset) => new URL(asset, `${baseUrl}/glitch-sphere/`).href)]) {
     const status = await requestStatus(new URL(route, baseUrl));
     assert.equal(status, 200, `static fallback failed to load ${route}`);
   }
@@ -870,6 +872,15 @@ async function runBrowser(baseUrl, executable, options = {}) {
     const stopObserving = cdp.observe((message) => {
       if (message.sessionId !== sessionId) return;
       const params = message.params || {};
+      if (message.method === "Fetch.requestPaused") {
+        const method = new URL(params.request.url).origin === baseUrl
+          ? "Fetch.continueRequest" : "Fetch.fulfillRequest";
+        const fields = method === "Fetch.continueRequest"
+          ? { requestId: params.requestId }
+          : { requestId: params.requestId, responseCode: 204 };
+        void cdp.send(method, fields, sessionId);
+        return;
+      }
       if (message.method === "Network.requestWillBeSent") {
         diagnostics.requests.set(params.requestId, params.request?.url || "unknown resource");
       } else if (message.method === "Network.loadingFailed") {
@@ -892,6 +903,10 @@ async function runBrowser(baseUrl, executable, options = {}) {
         diagnostics.failures.push(`log: ${params.entry.text}`);
       }
     });
+    // Keep the probe offline, including analytics and remote texture requests.
+    await cdp.send("Fetch.enable", {
+      patterns: [{ urlPattern: "http://*" }, { urlPattern: "https://*" }],
+    }, sessionId);
 
     await cdp.send(
       "Emulation.setDeviceMetricsOverride",

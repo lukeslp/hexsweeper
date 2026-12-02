@@ -1,22 +1,18 @@
 # Hexsweeper
 
-[![Play Hexsweeper](https://img.shields.io/badge/Play-live-7c3aed?logo=gamepad&logoColor=white)](https://dr.eamer.dev/games/hexsweeper/)
-[![CI](https://github.com/lukeslp/hexsweeper/actions/workflows/ci.yml/badge.svg)](https://github.com/lukeslp/hexsweeper/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-2ea44f.svg)](LICENSE)
-[![App Store](https://img.shields.io/badge/App_Store-iPhone_and_iPad-blue)](https://apps.apple.com/us/app/hexsweeper-3d/id6768871973)
-[![Android download](https://img.shields.io/badge/Android-direct_download-34A853)](https://dr.eamer.dev/downloads/apps/hexsweeper/)
-[![F-Droid repository](https://img.shields.io/badge/F--Droid-LocalType_releases_repo-1976D2)](https://dr.eamer.dev/downloads/fdroid/)
-[![Pebble Appstore](https://img.shields.io/badge/Pebble-Appstore-FF4700)](https://apps.repebble.com/94e4d9abfb8e44488f419862)
-
-The Pebble watch source is on the `pebble/all-watches` branch.
-
 A hexagonal minesweeper in three shapes: an endless plate, a fixed classic
 board, and a closed 3D sphere. The web root opens Sphere immediately; the
 separate Games page offers all three boards and a centered Resume. The native
 iOS and Android apps open Sphere the same way, straight onto the board. Settings
 live inside each game.
 
-**[Play Hexsweeper on dr.eamer.dev](https://dr.eamer.dev/games/hexsweeper/).**
+**[Play Hexsweeper on lukesteuber.com](https://lukesteuber.com/games/hexsweeper/).**
+
+Native builds: [App Store](https://apps.apple.com/us/app/hexsweeper-3d/id6768871973),
+[Android download](https://dr.eamer.dev/downloads/apps/hexsweeper/),
+[project F-Droid repository](https://dr.eamer.dev/downloads/fdroid/), and
+[Pebble Appstore](https://apps.repebble.com/94e4d9abfb8e44488f419862).
+The Pebble watch source is on the `pebble/all-watches` branch.
 
 ## Run locally
 
@@ -63,9 +59,18 @@ python3 tools/export-choices-lab.py --check
 checks (`glitch-sphere/test-browser.mjs`, `flux-sphere/test-browser.mjs`,
 `tools/test-sphere-dialog-focus.mjs`, `tools/test-native-ui-session.mjs`) need
 Chrome, and the last two need Playwright, found through `HEX_PLAYWRIGHT_MODULE`.
-They are not in CI and are out of date: the first two stop on the favicon 404s
-above, and the last two still expect the older Help sheet, with no history
-image and nine themes.
+They are not in CI. The route probes map the production favicon paths to
+local files. The dialog probe checks the web Help sheet, including its
+history image and eight themes; the native session probe checks the offline
+export, which has no history image and omits the globe textures.
+
+The Android drag timing probe uses an installed `playwright-core` module and
+its Chromium executable by default. Override either path without editing the
+script:
+
+```bash
+PW_CORE=/path/to/playwright-core PW_CHROME=/path/to/chrome node tools/perf-android-drag.mjs build/app
+```
 
 The app in `app/` has its own CI job: it regenerates the sealed payload from
 the commit recorded in `app/WWW_SOURCE.txt`, checks it against `app/www/`, and
@@ -95,7 +100,7 @@ for Android is in
 The apps make no network requests and the Android app does not ask for
 internet access. The web pages count visits with a self-hosted GoatCounter.
 The policy is [privacy.html](privacy.html), live at
-<https://dr.eamer.dev/games/hexsweeper/privacy.html>.
+<https://lukesteuber.com/games/hexsweeper/privacy.html>.
 
 ## Release notes
 
@@ -103,9 +108,13 @@ Android release notes are in
 [`fastlane/metadata/android/en-US/changelogs/`](fastlane/metadata/android/en-US/changelogs/),
 one file per version code. The per-version notes for the native builds are in
 [app/README.md](app/README.md) and [app/docs/RELEASE.md](app/docs/RELEASE.md).
-F-Droid releases are tagged `v<version>`. `v1.0.13` is the current one; `v1.0.12` was the same app with an out-of-date listing screenshot. `v1.0.15` is prepared but not tagged; 1.0.14 is the direct and store build and gets no `v` tag.
-The F-Droid build and what is open before a catalog request are in
-[docs/FDROID.md](docs/FDROID.md).
+Hexsweeper is in F-Droid's official catalog. The November 30, 2026 catalog
+observation in [docs/FDROID.md](docs/FDROID.md) lists 1.0.17 (42); that page
+also records the later `v1.0.19` and `v1.0.21` releases. F-Droid releases use
+`v<version>` tags, while direct and store builds use separate version codes.
+The project's own F-Droid repository carries direct builds and is separate
+from the official catalog. See that page for build instructions and the
+release process.
 
 ## Issues and contact
 
@@ -143,8 +152,8 @@ loads first on every served page and carries them across:
   then strips the fragment. Anyone can write a link with a hand-off in it, so
   it imports only when the browser reports the page was reached from
   dr.eamer.dev (`document.referrer` is `https://dr.eamer.dev/`, which the
-  default referrer policy sends on the redirect; these pages and Drummer set
-  no other policy). A link from anywhere else, or with no referrer, is
+  default referrer policy sends on the redirect; these pages and the production
+  server set no other policy). A link from anywhere else, or with no referrer, is
   stripped and changes nothing, not even the record of past hand-offs. A
   hand-off is also refused whole if any part is off: a key that is not the
   game's, a value not in the exact shape the game writes, a board cell
@@ -334,9 +343,9 @@ Self-contained files for paste into CodePen (or anywhere HTML runs). **Copy HTML
 | `build/app/wheel.html` | The Water Wheel sealed for the native app (app-flagged: globe themes dropped; help on demand; Sphere pill home), reached by holding the mine count on the sphere or the wave button on the sheet's Board tab. The wheel **floats**: a spring–damper bob and sway forced by a two-frequency swell, churned down by spinning, hopped by a quench, slammed by a detonation (`BOB`/`tickBob` in `wheel/sphere.js`; the waterline stays anchored to the frame) |
 | `collection/polyhedron.html` | Dodecahedron campaign: 12 connected panels with 19/37/61 cells per panel |
 | `collection/sphere-reflection*.html` | Obsidian Mirror studies: four procedural environments plus seven image-backed surfaces, including animated storm, cloud and ink plates |
-| `collection/sphere-kimi.html` | Visual take: Moon Ink Orrery |
-| `collection/sphere-claude.html` | Visual take: Amber Codex |
-| `collection/sphere-muse.html` | Visual take: Starlit Void |
+| `collection/sphere-moon-ink.html` | Visual take: Moon Ink Orrery |
+| `collection/sphere-amber-codex.html` | Visual take: Amber Codex |
+| `collection/sphere-starlit-void.html` | Visual take: Starlit Void |
 | `collection/sphere-face-takeover.html` | Control study: seven real sphere faces become the menu |
 | `collection/sphere-equator-ribbon.html` | Archived V1: draggable depth-sorted equator ribbon |
 | `collection/sphere-interior.html` | **Played from inside the sphere.** The chamber projection promoted from menu affordance to game mode: the concave wall is the board, `pickTile` follows draw order instead of filtering to the near hemisphere, and chrome falls back to a plain modal (`sphere-ux/interior-chrome.js`). Live at `../sphere-ux/?play=inside` |
@@ -349,9 +358,12 @@ Self-contained files for paste into CodePen (or anywhere HTML runs). **Copy HTML
 | `collection/sphere-polar-lid.html` | Rejected archive: hinged 2–3–2 control panel |
 | `collection/catch-monkey-garden.html` | Game study: flat route-blocking chase toward the garden rim |
 | `collection/catch-monkey-orbit.html` | Game study: spherical route-blocking chase toward three portals |
-| `sphere/takes/*.json` | Model design specs for the three takes |
+| `sphere/takes/*.json` | Design specs for the three visual studies |
 | `sphere/assets/textures/` | Responsive Earth 4K/2K gloss maps and the Earth and Moon 2K daymaps for the shelved globe themes |
 | `collection/index.html` | Desk tile grid: sphere + takes under Experiments (Open + Copy HTML) |
+
+The earlier visual-study routes redirect to these pages, preserving query
+parameters and fragments. Earlier `?take=` identifiers remain accepted.
 
 Regenerate after production or lab skin changes:
 
@@ -425,7 +437,7 @@ Hexsweeper.boot({
   hooks: {
     layout, onRelayout, onReset, onExpand, onMaxRadius,
     transformPoint, hitTest, usePathHitTest, sortCells,
-    cameraLock, // bool|fn — drag updates pointer tilt, not cam (Fire)
+    cameraLock, // bool|fn: drag updates pointer tilt, not cam (Fire)
     onUndo, // api.undo() took back the last dig or chord (one step)
     beforeFrame, drawCell, decorateCell, afterFrame,
     onReveal, onFlag, onGameOver,
@@ -664,7 +676,7 @@ those files.
 
 ## Related
 
-- Games index: https://dr.eamer.dev/games/
+- Games index: https://lukesteuber.com/games/
 - Native apps (iOS, Android, Fire tablets) are built from this repository's
   `--app` export by the Capacitor shell in [`app/`](app/); the web root and the
   sealed app page are the same Sphere.

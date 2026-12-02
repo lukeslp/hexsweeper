@@ -1,7 +1,6 @@
 /**
  * File Purpose: Spherical route-blocking game for Catch the Monkey.
  * Primary Functions: buildOrbit, shortestPortal, closeFace, projectTiles, draw.
- * Author: Luke Steuber <luke@lukesteuber.com>
  */
 (function () {
   "use strict";

@@ -2,7 +2,6 @@
  * File Purpose: Orchestrate the dodecahedron campaign, renderer, persistence,
  * help, banner, and the compatibility API consumed by hex-bloom.
  * Primary Functions/Classes: SphereSweeper.boot (route-local compatibility).
- * Author: Luke Steuber <luke@lukesteuber.com>
  */
 (function (global) {
   "use strict";

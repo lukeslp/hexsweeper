@@ -67,6 +67,8 @@ function startStaticServer() {
       response.writeHead(204, { "cache-control": "no-store" }).end();
       return;
     }
+    // Resolve absolute production asset paths against this checkout.
+    pathname = pathname.replace(/^\/games\/hexsweeper(?=\/)/, "");
     const relative = normalize(pathname).replace(/^[/\\]+/, "");
     let target = resolve(rootDir, relative);
     if (target !== rootDir && !target.startsWith(`${rootDir}/`)) {
@@ -532,6 +534,15 @@ async function runBrowser(baseUrl, executable) {
     const stop = cdp.observe((message) => {
       if (message.sessionId !== sessionId) return;
       const params = message.params || {};
+      if (message.method === "Fetch.requestPaused") {
+        const method = new URL(params.request.url).origin === baseUrl
+          ? "Fetch.continueRequest" : "Fetch.fulfillRequest";
+        const fields = method === "Fetch.continueRequest"
+          ? { requestId: params.requestId }
+          : { requestId: params.requestId, responseCode: 204 };
+        void cdp.send(method, fields, sessionId);
+        return;
+      }
       if (message.method === "Network.requestWillBeSent") {
         requests.set(params.requestId, params.request?.url || params.requestId);
       } else if (message.method === "Network.loadingFailed" && !params.canceled && params.errorText !== "net::ERR_ABORTED") {
@@ -546,6 +557,10 @@ async function runBrowser(baseUrl, executable) {
         failures.push(`log: ${params.entry.text}`);
       }
     });
+    // Keep the probe offline, including analytics and remote texture requests.
+    await cdp.send("Fetch.enable", {
+      patterns: [{ urlPattern: "http://*" }, { urlPattern: "https://*" }],
+    }, sessionId);
 
     await navigate(cdp, sessionId, `${baseUrl}/sphere/?welcome=0`);
     await waitForExpression(cdp, sessionId, "typeof SphereSweeper !== 'undefined'");
@@ -570,7 +585,7 @@ try {
   const routeHtml = readFileSync(join(routeDir, "index.html"), "utf8");
   const localAssets = Array.from(routeHtml.matchAll(/(?:src|href)=["']([^"']+)["']/g), (match) => match[1])
     .filter((asset) => !/^(?:https?:|#|mailto:)/.test(asset));
-  for (const route of ["/sphere/", "/flux-sphere/", ...localAssets.map((asset) => `/flux-sphere/${asset}`)]) {
+  for (const route of ["/sphere/", "/flux-sphere/", ...localAssets.map((asset) => new URL(asset, `${server.baseUrl}/flux-sphere/`).href)]) {
     assert.equal(await requestStatus(new URL(route, server.baseUrl)), 200, `${route} did not return HTTP 200`);
   }
   const executable = chromePath();

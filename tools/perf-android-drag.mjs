@@ -5,7 +5,7 @@
 // for a few seconds and reports frames per second and per-frame paint time.
 //   node tools/perf-android-drag.mjs <payload dir> [cpu throttle] [sizes] [themes]
 // e.g. node tools/perf-android-drag.mjs build/app 4 medium,xlarge light,dark
-// Needs Chrome for Testing and playwright-core (paths below, overridable).
+// Needs an installed playwright-core module (PW_CORE) and optional PW_CHROME executable.
 
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
@@ -13,10 +13,8 @@ import { extname, join, normalize, resolve } from "node:path";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
-const { chromium } = require(process.env.PW_CORE ||
-  "/Users/luke/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright-core");
-const CHROME = process.env.PW_CHROME ||
-  "/Users/luke/Library/Caches/ms-playwright/chromium-1228/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing";
+const { chromium } = require(process.env.PW_CORE || "playwright-core");
+const CHROME = process.env.PW_CHROME || chromium.executablePath();
 
 const root = resolve(process.argv[2] || "build/app");
 const throttle = Number(process.argv[3] || 4);
