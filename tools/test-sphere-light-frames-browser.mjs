@@ -461,7 +461,8 @@ try {
   await twoFrames();
 
   // 5. Later, on a device that is fast again, the drag has its numbers back
-  // with no reload, from its first frame and through the engine's samples.
+  // with no reload, in every frame it paints and through the engine's next
+  // sample.
   await later(LATER_MS);
   const healed = await drag(SAMPLE_FRAMES + 4);
   check(detailed(healed.labels), `fast again, ${LATER_MS / 60000} minutes later, dragging: ${show(healed.labels)}; the numbers must come back without a reload`);
@@ -472,7 +473,7 @@ try {
   const slowAgain = await drag(SAMPLE_FRAMES * 5, stripped, SAMPLE_FRAMES);
   check(stripped(slowAgain.labels), `slow again, dragging: ${show(slowAgain.labels)}; expected the light frames`);
   const hold2 = await evaluate("__light.holdMs()");
-  check(hold1 > 0 && hold2 === hold1, `a fast sample in between starts the hold over: ${hold1} ms, then ${hold2} ms`);
+  check(hold1 === 60000 && hold2 === hold1, `a slow sample holds the light frames a minute, and a fast one in between starts that over: ${hold1} ms, then ${hold2} ms`);
   if (hold2 > 0) {
     await later(hold2 + 1000);
     const remeasured = await drag(SAMPLE_FRAMES * 5, stripped, SAMPLE_FRAMES);
@@ -483,6 +484,7 @@ try {
     const longer = await drag(10);
     check(stripped(longer.labels), `${(hold2 + 1000) / 1000} s on, a first hold would be over: ${show(longer.labels)}; the second one is longer`);
     const hold3 = await evaluate("__light.holdMs()");
+    check(hold3 === hold2 * 2, `slow twice running doubles the hold: ${hold2} ms, then ${hold3} ms`);
     await later(hold3);
     const lapsed = await drag(SAMPLE_FRAMES + 4);
     check(detailed(lapsed.labels), `after the longer hold (${hold3 / 1000} s) on a fast device: ${show(lapsed.labels)}`);
