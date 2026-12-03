@@ -3,7 +3,6 @@
  * Stats hub (mines + seconds) upper-center while open.
  * Mode: Dig / Flag word pair. Invert X/Y: single labels, grey=off bright=on.
  * Size · Warning · Theme: label-only, tap to cycle (no current-value text).
- * Author: Luke Steuber <luke@lukesteuber.com>
  */
 (function (global) {
   "use strict";

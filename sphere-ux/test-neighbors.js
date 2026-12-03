@@ -3,7 +3,6 @@
  * File Purpose: Smoke test — sphere neighbor graph + flood closure parity.
  * Primary Functions: assertNeighborSymmetry, assertFloodClosure, assertFlagBlocksFlood.
  * Inputs: hexasphere.js (subdivisions 4, 6, 8, 10, 12). Outputs: exit 0 on pass, 1 on fail.
- * Author: Luke Steuber <luke@lukesteuber.com>
  */
 "use strict";
 

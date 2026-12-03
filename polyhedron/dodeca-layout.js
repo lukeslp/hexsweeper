@@ -4,7 +4,6 @@
  * Primary Functions/Classes: generatePanelSolid, buildAxialSeeds.
  * Inputs: Hexasphere's exact subdivision-0 dual. Outputs: macro panels +
  * arbitrary convex micro-tiles lying exactly in each pentagonal face plane.
- * Author: Luke Steuber <luke@lukesteuber.com>
  */
 (function (global) {
   "use strict";

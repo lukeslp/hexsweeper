@@ -5,7 +5,6 @@
  * water-aware detonation overlays. No gameplay or picking state is mutated.
  * Profiles: `calm` preserves the base renderer; `kinetic` composes the current
  * effects pass. Select with `?fx=calm|kinetic` or the public profile setter.
- * Author: Luke Steuber <luke@lukesteuber.com>
  */
 (function (global) {
   "use strict";

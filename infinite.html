@@ -4,7 +4,6 @@
   Stack: Vanilla HTML, CSS, and JavaScript; Canvas 2D; no external libraries.
   Source: https://dr.eamer.dev/games/hexsweeper/collection/theme-plate.html
   License: MIT
-  Author: Luke Steuber
   Note: Self-contained collection export. Live multi-theme game:
         https://dr.eamer.dev/games/hexsweeper/
 -->
@@ -11417,7 +11416,7 @@ window.HEXSWEEPER_COLLECTION_EXPORT = true;
     let loading=null;
     function ensure(then){
       if(engine){then(engine);return;}
-      loading=loading||new Promise((done,fail)=>{const n=document.createElement('script');n.src=new URL('./access.js?v=b25ce723',here).href;n.onload=()=>window.MinimalAccessEngine?done():fail();n.onerror=fail;document.head.append(n);});
+      loading=loading||new Promise((done,fail)=>{const n=document.createElement('script');n.src=new URL('./access.js?v=9d5ef4d9',here).href;n.onload=()=>window.MinimalAccessEngine?done():fail();n.onerror=fail;document.head.append(n);});
       loading.then(()=>{engine=engine||window.MinimalAccessEngine({config,prefs,save,paintRows,completionNodes,nexts,spot,place,here,SPEEDS,exact});then(engine);},()=>{loading=null;});
     }
     paintRows();

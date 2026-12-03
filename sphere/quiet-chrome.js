@@ -8,7 +8,6 @@
  * Inputs: the SphereSweeper game API. Outputs: DOM chrome, live region.
  * A11y: 48px targets, aria-pressed on Flag, polite announcements, keyboard
  *   focusable, honours prefers-reduced-motion via CSS.
- * Author: Luke Steuber <luke@lukesteuber.com>
  */
 (function (global) {
   "use strict";

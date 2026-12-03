@@ -1,4 +1,4 @@
-/* Gaze core: reading a face and turning a look into a choice. By Luke Steuber.
+/* Gaze core: reading a face and turning a look into a choice.
    The one copy of the gaze math every game uses: the camera games' gaze.js
    files and Look and hold in the shared control frame are generated from this
    file by tools/sync-gaze.py and tools/apply-control-frame.py (never edit

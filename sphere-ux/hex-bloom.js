@@ -6,7 +6,6 @@
  *        dock seat becomes Close and folds the menu home.
  *
  * Axial geometry + origami fold from /uxperiments/clex.
- * Author: Luke Steuber <luke@lukesteuber.com>
  */
 (function (global) {
   "use strict";
@@ -20,7 +19,7 @@
   ];
 
   // Indicators rotate rather than fan out. `rings` is back in the cycle now
-  // that it costs no extra tile — and the Kimi and Muse takes land on it, so
+  // that it costs no extra tile — and the Moon Ink and Starlit Void takes land on it, so
   // it had to stay reachable regardless.
   const INDICATORS = [
     ["numerals", "123"],

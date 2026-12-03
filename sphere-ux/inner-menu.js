@@ -33,7 +33,6 @@
  * A11y: real <button>s in a labelled group, aria-pressed on the toggles, a
  *   polite live region for outcomes, Escape closes, focus returns to opener.
  *   Honours prefers-reduced-motion (no bloom tween, no idle drift).
- * Author: Luke Steuber <luke@lukesteuber.com>
  */
 (function (global) {
   "use strict";

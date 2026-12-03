@@ -19,7 +19,6 @@
  * left, about one link in 3,000 joined two touching faces; the squared cost,
  * the touch penalty and the swap pass rule that out (2026-10-03).
  *
- * Author: Luke Steuber <luke@lukesteuber.com>
  */
 (function attachFluxPairs(root, factory) {
   if (typeof module === "object" && module.exports) {

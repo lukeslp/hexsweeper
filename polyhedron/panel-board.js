@@ -3,7 +3,6 @@
  * Primary Functions/Classes: createBoard, reveal, toggleFlag, serialize.
  * Inputs: a local adjacency graph and mine target. Outputs: deterministic,
  * first-click-safe panel state with flood reveal and one-level snapshots.
- * Author: Luke Steuber <luke@lukesteuber.com>
  */
 (function (global) {
   "use strict";

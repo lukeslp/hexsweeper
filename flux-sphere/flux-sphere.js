@@ -11,7 +11,6 @@
  * without digging, so a stuck spot can be solved from the other end. A flag on
  * a twin still holds its echo, and the twin of every flag gets a dashed mark.
  *
- * Author: Luke Steuber <luke@lukesteuber.com>
  */
 (function attachFluxSphere(root, factory) {
   if (typeof module === "object" && module.exports) {

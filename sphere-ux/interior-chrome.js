@@ -20,7 +20,6 @@
  *   Undo, and the readout is aria-hidden because index.html already carries a
  *   live-region copy for screen readers — announcing it twice is worse than
  *   not announcing it here.
- * Author: Luke Steuber <luke@lukesteuber.com>
  */
 (function (global) {
   "use strict";

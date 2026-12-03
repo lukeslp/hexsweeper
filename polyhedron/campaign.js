@@ -4,7 +4,6 @@
  * serialize, restore.
  * Inputs: DodecaLayout solid. Outputs: unlocked/completed macro topology and
  * independent panel boards whose failures never erase campaign progress.
- * Author: Luke Steuber <luke@lukesteuber.com>
  */
 (function (global) {
   "use strict";

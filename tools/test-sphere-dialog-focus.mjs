@@ -29,7 +29,6 @@ try {
   browser = await chromium.launch({ channel: "chrome", headless: true });
   for (const [width, height] of [[379, 336], [399, 353], [598, 530]]) {
     const context = await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true });
-    await context.addInitScript(() => { window.HEXSWEEPER_SPHERE_APP = true; });
     // Authored web source includes analytics; never let this local probe send it.
     await context.route("**/*", route => route.request().url().startsWith(origin)
       || route.request().url().startsWith("data:") ? route.continue() : route.abort());
@@ -41,9 +40,11 @@ try {
     await page.waitForTimeout(100);
     assert.equal(await page.locator("#help-overlay").evaluate(node => node.hidden), true,
       "current main must start on the board without an unsolicited sheet");
-    assert.equal(await page.locator("#tutorial-overlay, #history-lightbox").count(), 0,
-      "maintenance-only tutorial/history UI must not be reintroduced");
-    assert.equal(await page.locator("#help-theme-grid button").count(), 9);
+    assert.equal(await page.locator("#tutorial-overlay").count(), 0,
+      "web entry must not include a first-launch tutorial");
+    assert.equal(await page.locator("#history-lightbox, #help-history-btn").count(), 2,
+      "web Help includes the classic Minesweeper history image");
+    assert.equal(await page.locator("#help-theme-grid button").count(), 8);
     assert.equal(await page.locator("#help-size-grid button").count(), 5);
     assert.equal(await page.locator("#quiet-chrome").evaluate(node => node.inert), false);
 
@@ -69,7 +70,18 @@ try {
     await page.waitForFunction(() => document.getElementById("help-overlay").hidden);
     assert.equal(await page.evaluate(() => document.activeElement.id), "qc-help");
 
-    // Current main has no nested history UI. Exercise the reusable helper with
+    await page.locator("#qc-help").click();
+    await page.locator("#help-tab-play").click();
+    await page.locator("#help-history-btn").click();
+    await page.waitForFunction(() => !document.getElementById("history-lightbox").hidden);
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(() => document.getElementById("history-lightbox").hidden);
+    assert.equal(await page.locator("#help-overlay").evaluate(node => node.hidden), false);
+    assert.equal(await page.evaluate(() => document.activeElement.id), "help-history-btn");
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(() => document.getElementById("help-overlay").hidden);
+
+    // Exercise the reusable focus helper with
     // a test-only sibling dialog, created before opening Help's isolation scope.
     await page.evaluate(() => {
       const nested = document.createElement("div");

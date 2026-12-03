@@ -6,7 +6,6 @@
  *   step is one state change rather than N cycles.
  * A11y: rows are groups with Left/Right stepping; one polite live region for the
  *   whole panel announces the new value with its meaning.
- * Author: Luke Steuber <luke@lukesteuber.com>
  */
 (function (global) {
   "use strict";
