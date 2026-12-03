@@ -1199,6 +1199,10 @@
       dragging: false,
       /** Board sizes (face counts) that take the light Android motion frames. */
       lightMotionFaces: new Set(),
+      /** Per board size: how long its light frames hold, and until when. */
+      lightMotionHolds: new Map(),
+      /** When this drag last turned the sphere; 0 for a finger that has not. */
+      dragTurnAt: 0,
       dragStart: null,
       flagMode: false,
       hovered: -1,
@@ -5932,15 +5936,20 @@
         !!(state.theme.pureCovered || state.theme.id === "dark");
       const styleId = state.countStyle;
       const denseAndroid = IS_ANDROID_DEVICE && state.cells.length >= 642;
+      // A finger resting on the sphere moves nothing, whether it has just
+      // landed (a tap, a hold-to-flag) or has stopped mid-drag: only a drag
+      // that turned the sphere within DRAG_SETTLE_MS counts, or the light
+      // frames blank the counts at every touch.
       const moving =
         denseAndroid &&
         ((state.ambientSpin && !state.reduceMotion) ||
-          state.dragging ||
+          (state.dragging &&
+            state.dragTurnAt > 0 &&
+            now - state.dragTurnAt < DRAG_SETTLE_MS) ||
           Math.abs(state.targetRotY - state.rotY) > 0.0008 ||
           Math.abs(state.targetRotX - state.rotX) > 0.0008 ||
           Math.abs(state.targetRotZ - state.rotZ) > 0.0008);
-      const fastInteraction =
-        moving && state.lightMotionFaces.has(state.cells.length);
+      const fastInteraction = moving && lightMotionHeld(now);
       if (denseAndroid) noteMotionFrame(now, moving, fastInteraction);
       const projected = getProjected(fastInteraction);
 
@@ -6160,18 +6169,34 @@
      * frame on boards of 642 faces or more, so a Fire tablet held Amazon's
      * 25 fps floor. Moving frames now keep the full detail everywhere. Only a
      * device that measurably cannot hold the floor with it, over 16 moving
-     * frames, gets the light frames, and only for that board size until the
-     * app reloads. A gap over 250 ms is a pause (a new gesture, a hidden
-     * page), not a slow frame, so it is not counted.
+     * frames, gets the light frames, and only for that board size. A gap
+     * over 250 ms is a pause (a new gesture, a hidden page), not a slow
+     * frame, so it is not counted.
+     *
+     * The light frames are a hold, not a switch for the session (issue #53:
+     * one slow sample late in a long game stripped the board at every touch
+     * until the app was restarted). A slow sample holds them for
+     * LIGHT_HOLD_MS; when that lapses the next moving frames are drawn in
+     * full and measured again. Fast, and the detail stays. Slow again, and
+     * the hold doubles, up to LIGHT_HOLD_MAX_MS, so a device that really
+     * cannot hold the floor spends one sample in every sixteen minutes
+     * finding that out.
      */
     const MOTION_SAMPLE = 16;
     const MOTION_FLOOR_MS = 40;
+    const LIGHT_HOLD_MS = 60 * 1000;
+    const LIGHT_HOLD_MAX_MS = 16 * 60 * 1000;
+    // A drag counts as moving for this long after its last turn. Touch moves
+    // arrive every frame while a finger travels, so only a finger that has
+    // stopped runs past it, and the full frame comes back under it.
+    const DRAG_SETTLE_MS = 160;
     const motionGaps = [];
     let motionFaces = 0;
     let lastMotionFrameAt = 0;
     function noteMotionFrame(now, moving, light) {
-      if (motionFaces !== state.cells.length) {
-        motionFaces = state.cells.length;
+      const faces = state.cells.length;
+      if (motionFaces !== faces) {
+        motionFaces = faces;
         motionGaps.length = 0;
         lastMotionFrameAt = 0;
       }
@@ -6187,9 +6212,30 @@
       if (motionGaps.length < MOTION_SAMPLE) return;
       const sorted = motionGaps.slice().sort((a, b) => a - b);
       motionGaps.length = 0;
+      const hold = state.lightMotionHolds.get(faces);
       if (sorted[sorted.length >> 1] > MOTION_FLOOR_MS) {
-        state.lightMotionFaces.add(state.cells.length);
+        const ms = hold ? Math.min(hold.ms * 2, LIGHT_HOLD_MAX_MS) : LIGHT_HOLD_MS;
+        state.lightMotionHolds.set(faces, { ms, until: now + ms });
+        state.lightMotionFaces.add(faces);
+      } else if (hold) {
+        // Measured fast in full detail: the next slow sample starts over.
+        state.lightMotionHolds.delete(faces);
       }
+    }
+
+    /**
+     * Whether this board size is on the light frames now. Lapses a hold
+     * whose time is up, which is what lets the detail come back unasked.
+     */
+    function lightMotionHeld(now) {
+      const faces = state.cells.length;
+      if (!state.lightMotionFaces.has(faces)) return false;
+      const hold = state.lightMotionHolds.get(faces);
+      if (hold && now >= hold.until) {
+        state.lightMotionFaces.delete(faces);
+        return false;
+      }
+      return true;
     }
 
     function frameNeedsPaint(now) {
@@ -6385,6 +6431,7 @@
       const p = canvasPoint(e);
       touchMoved = false;
       state.dragging = true;
+      state.dragTurnAt = 0;
       // Anchor on the live camera, not a lagging target (avoids catch-up snap).
       // grab: camera-space direction of the sphere point under the pointer.
       state.dragStart = { x: p.x, y: p.y, grab: screenToSphere(p.x, p.y) };
@@ -6456,6 +6503,7 @@
           const vx = state.dragStart.x + dx * (state.invertDragX ? -1 : 1);
           const vy = state.dragStart.y + dy * (state.invertDragY ? -1 : 1);
           state.dragStart.grab = trackballTo(state.dragStart.grab, vx, vy);
+          state.dragTurnAt = performance.now();
           invalidateProjection();
           scheduleFrame();
         }
