@@ -5264,7 +5264,13 @@ window.HEXSWEEPER_WHEEL_HREF = "wheel/";
       }
       computeCountsFor(candidateTiles, candidateCells);
 
-      const candidateFlags = Number.isFinite(data.flags) ? data.flags | 0 : flags;
+      // A clear saved before the engine planted them reopens finished too.
+      // Its flag count is then read off the board, not taken from the save.
+      const cleared = !variant && !!data.over && !!data.won;
+      if (cleared) plantRemainingFlags(candidateCells);
+      const candidateFlags = cleared
+        ? candidateCells.reduce((n, c) => n + (c.flagged ? 1 : 0), 0)
+        : Number.isFinite(data.flags) ? data.flags | 0 : flags;
       const candidateMineCount = Number.isFinite(data.mineCount)
         ? data.mineCount | 0
         : mineList.length || Math.max(1, Math.round(n * cfg.minePct));
@@ -6012,11 +6018,36 @@ window.HEXSWEEPER_WHEEL_HREF = "wheel/";
       return state.lastBest;
     }
 
+    /**
+     * A clear opens every safe face, so the faces still covered are all mines.
+     * Left as they were they read as unsolved under "Cleared the sphere!",
+     * with the readout still counting them (issue #50). The classic game
+     * plants those flags itself when the last safe cell opens; so does this.
+     * Returns how many it planted. Canonical sphere only: a variant's flags
+     * carry its own meaning (Flux marks the twin of every flag).
+     */
+    function plantRemainingFlags(cells) {
+      if (variant) return 0;
+      let planted = 0;
+      for (const cell of cells) {
+        if (!cell.isMine || cell.revealed || cell.flagged) continue;
+        cell.flagged = true;
+        planted++;
+      }
+      return planted;
+    }
+
     function gameOver(won) {
       if (state.isGameOver) return false;
       state.isGameOver = true;
       state.won = won;
       stopTimer();
+      if (won) {
+        // Before the card (it photographs the board) and the save. Undo
+        // restores the flags as the player had them.
+        state.flagsPlaced += plantRemainingFlags(state.cells);
+        updateUI();
+      }
       state.lastBest = null;
       if (won) recordBestTime();
       if (won) tally("solve/" + tallyBoard());
