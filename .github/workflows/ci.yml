@@ -72,6 +72,11 @@ jobs:
           HEXSWEEPER_DRAG_QUICK=1 node tools/test-sphere-drag-browser.mjs wheel/index.html
           HEXSWEEPER_DRAG_QUICK=1 node tools/test-sphere-drag-browser.mjs sphere-reflection/index.html
 
+      - name: Android light frames keep the numbers at a touch and give the detail back
+        run: |
+          node tools/test-sphere-light-frames-browser.mjs sphere/index.html
+          node tools/test-sphere-light-frames-browser.mjs wheel/index.html
+
       - name: Saves move from dr.eamer.dev to lukesteuber.com
         run: node tools/test-site-move.mjs
 
