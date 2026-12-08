@@ -21,6 +21,17 @@ little wave button on the sheet's Board tab, and you drop into the **Water Wheel
 its Sphere pill brings you back and the run resumes. Infinite and Classic are
 web-only; they are not in this binary.
 
+## App icon
+
+The icon is the game's sphere as black line work on white paper, the same
+picture the Minimal index uses. `node scripts/sphere-icon-svg.mjs --stroke 0.55`
+writes the vector source, `design/icon/app-icon.svg`, from the game's own
+`sphere/hexasphere.js`; `python3 scripts/draw-icons.py` renders every size from
+it (iOS light, dark and tinted, the Android adaptive, monochrome and legacy
+launchers, the F-Droid listing icon and the Amazon images). It needs resvg and
+Pillow. The Android 12+ splash shows the white monochrome layer on the dark
+splash ground.
+
 ## Where to get it
 
 - Web: <https://dr.eamer.dev/games/hexsweeper/>
