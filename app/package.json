@@ -11,8 +11,8 @@
     "android:build:debug": "scripts/android-build.sh assembleDebug",
     "android:bundle:release": "scripts/android-build.sh bundleRelease",
     "android:bundle:play": "scripts/android-build.sh bundlePlayRelease",
-    "icons:generate": "python3 scripts/generate-icon.py",
-    "icons:generate:android": "python3 scripts/generate-icon.py --android-only",
+    "icons:svg": "node scripts/sphere-icon-svg.mjs --stroke 0.55",
+    "icons:generate": "python3 scripts/draw-icons.py",
     "smoke": "scripts/smoke.sh"
   },
   "dependencies": {
