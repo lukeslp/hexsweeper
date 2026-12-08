@@ -106,6 +106,10 @@ build at 46 would give one code two files). The direct download serves
 `1.0.20 (45)`, dated December 1, 2026; Amazon serves `1.0.14 (39)`; the
 September 4 Amazon submission recorded below was `1.0.4 (29)`.
 
+The line-sphere icon (PR 68, December 8, 2026) is on `main` but in no build
+yet; every published Android and iOS build still has an earlier board
+close-up. The next Android build, 1.0.22 (47), would be the first to carry it.
+
 1.0.20 (45) and 1.0.21 (46) bring the payloads pinned above to Android: Light
 and Dark follow the system until a theme is picked. The folded iPhone Duo
 centering in the same payloads changes nothing on Android, where the shell
@@ -411,8 +415,10 @@ PUT each `uploadOperations` chunk, then commit with the file's **MD5** in
 
 Assets staged under `app-store/amazon/`:
 
-- `images/icon-512.png` and `images/icon-114.png`: resized from the App
-  Store master icon.
+- `images/icon-512.png` and `images/icon-114.png`: rendered from
+  `design/icon/app-icon.svg` by `scripts/draw-icons.py`. The line sphere of
+  December 8, 2026 is in these files but has not been submitted; Amazon still
+  shows an older icon.
 - `images/feature-1024x500.png`: landscape crop of the Mercury store
   capture (real gameplay, no text overlay).
 - `en-US/`: listing copy adapted from the iOS metadata. The plain name
