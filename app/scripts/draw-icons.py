@@ -14,6 +14,11 @@ Writes:
                                                and the Android 12+ splash
           mipmap-*/ic_launcher.png, ic_launcher_round.png  before Android 8
   Store   fastlane icon.png (F-Droid listing), Amazon icon-512 and icon-114
+  Web     favicon/favicon.svg, favicon.ico (16, 32, 48), favicon-32.png and
+          apple-touch-icon.png for the web game at /games/hexsweeper/. The tab
+          icons crop close to the sphere and use a heavier stroke
+          (FAVICON_STROKE), which keeps the rim and mesh visible at 32 px; at
+          16 px any weight reads as a gray disc with a dark rim.
 
 The adaptive icon's paper is @color/ic_launcher_background. Needs resvg
 (`brew install resvg`) and Pillow.
@@ -38,10 +43,16 @@ INK, PAPER = '#111', '#fff'
 # Square icons crop the 108 canvas to 92 so the sphere fills about two thirds,
 # as the Minimal Primitives icon did.
 SQUARE_VIEW = '8 8 92 92'
+FAVICON = REPO / 'favicon'
+FAVICON_VIEW = '21 21 66 66'
+FAVICON_STROKE = '0.8'
 
 
-def variant(ink=INK, paper=PAPER, view=None):
+def variant(ink=INK, paper=PAPER, view=None, stroke=None):
     svg = SOURCE.read_text()
+    if stroke:
+        svg, count = re.subn(r'(<g id="ink"[^>]*? stroke-width=")[0-9.]+', lambda m: m.group(1) + stroke, svg)
+        assert count == 1, 'app-icon.svg lost its <g id="ink" stroke-width>'
     if paper is None:
         svg, count = re.subn(r'\s*<rect id="paper"[^>]*/>', '', svg)
         assert count == 1, 'app-icon.svg lost its <rect id="paper">'
@@ -94,6 +105,17 @@ def main():
         ImageDraw.Draw(mask).ellipse((0, 0, legacy * 4 - 1, legacy * 4 - 1), fill=255)
         disc.putalpha(mask.resize((legacy, legacy), Image.LANCZOS))
         save(disc, folder / 'ic_launcher_round.png')
+
+    tab = variant(view=FAVICON_VIEW, stroke=FAVICON_STROKE)
+    tab = re.sub(r'\s*<!--.*?-->', '', tab, flags=re.S).replace(' width="108" height="108"', '', 1)
+    FAVICON.mkdir(exist_ok=True)
+    (FAVICON / 'favicon.svg').write_text(tab)
+    print((FAVICON / 'favicon.svg').relative_to(REPO))
+    save(render(tab, 32), FAVICON / 'favicon-32.png', opaque=True)
+    save(render(square, 180), FAVICON / 'apple-touch-icon.png', opaque=True)
+    sizes = [render(tab, n).convert('RGB') for n in (48, 32, 16)]  # each size drawn, not scaled
+    sizes[0].save(FAVICON / 'favicon.ico', sizes=[(n, n) for n in (48, 32, 16)], append_images=sizes[1:])
+    print((FAVICON / 'favicon.ico').relative_to(REPO))
 
 
 if __name__ == '__main__':
