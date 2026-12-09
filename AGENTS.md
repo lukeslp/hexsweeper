@@ -73,20 +73,21 @@ and its version stamp. Never ship it in the app payloads.
 
 ## App icon and favicons
 
-The app icon and the site's tab icons are the game's sphere as black line work
-on white (PR 68, December 8, 2026). `app/design/icon/app-icon.svg` is the
-source; `app/README.md` ("App icon") has the commands. `app/scripts/draw-icons.py`
-also writes `favicon/` at the repository root: `favicon.svg`, `favicon-32.png`,
-`favicon.ico` (16, 32, 48) and `apple-touch-icon.png`.
+The app icon and the site icons are the close-up of the black game sphere
+with red tiles (restored December 9, 2026, after a day as the line sphere of
+PR 68). Its master is `tools/assets/hexsweeper-logo.png`; see
+[App icon](app/README.md#app-icon). The web uses `favicon/favicon.ico` (16,
+32, 48), `favicon/favicon-32.png` and `favicon/apple-touch-icon.png`, the
+files the site served before PR 68; they are bitmaps with no SVG source.
 
-Every page links them with a `?v=3` stamp. When the icons change, raise the
-stamp in `FLAT_ICONS` in `tools/export-collection.py`, then in the authored
-pages that carry their own links (`git grep -l "favicon.svg?v="`), and run the
-exporter. The download page (`lukeslp/downloads-site`, `apps/hexsweeper/` and
+The favicon links use `?v=4`. When the web icons change, update the stamp
+in `FLAT_ICONS` in `tools/export-collection.py` and in the authored pages
+with favicon links, then run the exporter. The download page
+(`lukeslp/downloads-site`, `apps/hexsweeper/` and
 `assets/hexsweeper-icon.png`) and the release toolkit
 (`actually-useful-ai/android-release-toolkit`, `assets/hexsweeper-icon.png`)
-keep their own copies; the toolkit copies its file over the site's on every
-catalog refresh, so change both.
+keep their own copies. The toolkit copies its icon to the site on every
+catalog refresh, so update both copies when the icon changes.
 
 ## Collection exports
 

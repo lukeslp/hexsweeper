@@ -2072,10 +2072,9 @@ def export_flat_web(
 
 
 FLAT_ICONS = (
-    '  <link rel="icon" href="/games/hexsweeper/favicon/favicon.ico?v=3" sizes="16x16 32x32 48x48">\n'
-    '  <link rel="icon" type="image/png" sizes="32x32" href="/games/hexsweeper/favicon/favicon-32.png?v=3">\n'
-    '  <link rel="icon" type="image/svg+xml" href="/games/hexsweeper/favicon/favicon.svg?v=3">\n'
-    '  <link rel="apple-touch-icon" href="/games/hexsweeper/favicon/apple-touch-icon.png?v=3">\n'
+    '  <link rel="icon" href="/games/hexsweeper/favicon/favicon.ico?v=4" sizes="16x16 32x32 48x48">\n'
+    '  <link rel="icon" type="image/png" sizes="32x32" href="/games/hexsweeper/favicon/favicon-32.png?v=4">\n'
+    '  <link rel="apple-touch-icon" href="/games/hexsweeper/favicon/apple-touch-icon.png?v=4">\n'
 )
 
 

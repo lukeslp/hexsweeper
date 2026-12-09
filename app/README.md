@@ -23,14 +23,15 @@ web-only; they are not in this binary.
 
 ## App icon
 
-The icon is the game's sphere as black line work on white paper, the same
-picture the Minimal index uses. `node scripts/sphere-icon-svg.mjs --stroke 0.55`
-writes the vector source, `design/icon/app-icon.svg`, from the game's own
-`sphere/hexasphere.js`; `python3 scripts/draw-icons.py` renders every size from
-it (iOS light, dark and tinted, the Android adaptive, monochrome and legacy
-launchers, the F-Droid listing icon and the Amazon images). It needs resvg and
-Pillow. The Android 12+ splash shows the white monochrome layer on the dark
-splash ground.
+The app icon is the close-up of the black game sphere with red tiles that the
+F-Droid and Amazon listings and the web favicons show. Its master is
+`../tools/assets/hexsweeper-logo.png` (1024 px); nothing re-renders it. From
+`app/`, `pnpm icons:generate` copies it to the iOS icon
+(`AppIcon-512@2x.png`) and runs `scripts/generate-icon.py --android-only`,
+which sizes that file into the Android legacy and adaptive launchers (needs
+Pillow). Run without `--android-only`, `generate-icon.py` renders the game in
+headless Chrome and writes a different icon, an older Glow board close-up, so
+don't. The Android 12 and later splash uses the launcher foreground.
 
 ## Where to get it
 
