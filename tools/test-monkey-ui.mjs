@@ -69,7 +69,7 @@ for (const route of ["monkey-grid", "monkey-sphere"]) {
 
   test(`${route} publishes a route-specific screenshot card`, () => {
     const html = read(route, "index.html");
-    assert.match(html, new RegExp(`<link rel="canonical" href="https://dr\\.eamer\\.dev/games/hexsweeper/${route}/">`));
+    assert.match(html, new RegExp(`<link rel="canonical" href="https://lukesteuber\\.com/games/hexsweeper/${route}/">`));
     assert.match(html, new RegExp(`<meta property="og:image" content="https://dr\\.eamer\\.dev/games/hexsweeper/${route}/assets/og-card\\.png">`));
     assert.match(html, /<meta name="twitter:card" content="summary_large_image">/);
     assert.deepEqual(pngSize(path.join(root, route, "assets", "og-card.png")), { width: 1200, height: 630 });
