@@ -1,2 +1,1 @@
-Drag the sphere and the spot you grab stays under your finger, even across the poles and past the edge.
-After a mine, one Undo button takes the move back; New sphere starts over.
+Hexsweeper has a new icon: the game's sphere, drawn in black lines on white.

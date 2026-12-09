@@ -1,0 +1,1 @@
+Hexsweeper has a new icon: the game's sphere, drawn in black lines on white. The game itself is unchanged, and saved games and settings are kept.

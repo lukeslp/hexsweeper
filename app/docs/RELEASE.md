@@ -108,7 +108,8 @@ September 4 Amazon submission recorded below was `1.0.4 (29)`.
 
 The line-sphere icon (PR 68, December 8, 2026) is on `main` but in no build
 yet; every published Android and iOS build still has an earlier board
-close-up. The next Android build, 1.0.22 (47), would be the first to carry it.
+close-up. The first builds with it are F-Droid 1.0.22 (47) and iOS 1.0.7 (79),
+stamped at archive like 1.0.5 (76) and 1.0.6 (78).
 
 1.0.20 (45) and 1.0.21 (46) bring the payloads pinned above to Android: Light
 and Dark follow the system until a theme is picked. The folded iPhone Duo
