@@ -24,6 +24,8 @@ COLLECTION = ROOT / "collection"
 # hexsweeper-app Capacitor shell as its www/ payload.
 APP_BUILD = ROOT / "build" / "app"
 SITE_BASE = "https://dr.eamer.dev/games/hexsweeper"
+# Canonical and og:url host for the game pages since 2026-12-09 (8626fc7); files and images stay on SITE_BASE.
+CANONICAL_BASE = "https://lukesteuber.com/games/hexsweeper"
 PUBLIC_BASE = "https://dr.eamer.dev/games/hexsweeper/collection"
 OG = "https://dr.eamer.dev/games/hexsweeper/assets/social"
 
@@ -2034,7 +2036,7 @@ def export_flat_web(
         markup,
         count=1,
     )
-    canonical = f"{SITE_BASE}/{route}"
+    canonical = f"{CANONICAL_BASE}/{route}"
     if re.search(r'<link rel="canonical" href="[^"]+">', markup):
         markup = re.sub(
             r'<link rel="canonical" href="[^"]+">',
@@ -2212,7 +2214,7 @@ def export_wheel_app() -> str:
     return appify(markup, label="wheel")
 
 
-WEB_ROOT_HEAD = f"""<link rel="canonical" href="{SITE_BASE}/">
+WEB_ROOT_HEAD = f"""<link rel="canonical" href="{CANONICAL_BASE}/">
 <meta name="theme-color" content="#05070c">
 <script>
 /* Preserve bookmarks from when the flat game lived at the web root. Sphere
@@ -2273,7 +2275,7 @@ def export_sphere_web() -> str:
         '<meta property="og:type" content="website">',
         '<meta property="og:title" content="Hexsweeper">',
         '<meta property="og:description" content="Hex minesweeper on a sphere — plus Infinite and Classic boards.">',
-        f'<meta property="og:url" content="{SITE_BASE}/">',
+        f'<meta property="og:url" content="{CANONICAL_BASE}/">',
         f'<meta property="og:image" content="{OG}/sphere-og.png?v=board-20261009">',
         '<meta name="twitter:card" content="summary_large_image">',
         '<meta name="twitter:title" content="Hexsweeper">',
@@ -2348,7 +2350,7 @@ WEB_LAUNCHER_HEAD = f"""<meta name="robots" content="noindex">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Hexsweeper">
 <meta property="og:description" content="Choose an endless plate, a fixed classic board, or a 3D sphere.">
-<meta property="og:url" content="{SITE_BASE}/launcher.html">
+<meta property="og:url" content="{CANONICAL_BASE}/launcher.html">
 <meta property="og:image" content="{SITE_BASE}/assets/social/home-og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Hexsweeper">
@@ -2448,7 +2450,7 @@ def write_index(themes: list[dict], skins: list[dict], experiments: list[dict] |
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Standalone Hexsweeper theme and lab one-pagers with copy-ready HTML.">
 <meta name="theme-color" content="#e8eaee">
-<link rel="canonical" href="{PUBLIC_BASE}/">
+<link rel="canonical" href="{CANONICAL_BASE}/collection/">
 <title>Hexsweeper Collection</title>
 <style>
 *,*::before,*::after{{box-sizing:border-box}}

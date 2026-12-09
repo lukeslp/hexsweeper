@@ -43,7 +43,7 @@ expect(!rootPage.includes("resume-gate"), "root Sphere still carries a resume pr
 expect(!rootPage.includes('class="app-back"'), "root Sphere grew a Games pill; the sphere is the front door");
 expect(rootPage.includes('id: "mercury"') && rootPage.includes("global.MirrorMaterial = {"), "root Sphere is missing the Mercury theme or its renderer");
 expect(rootPage.includes('<link rel="stylesheet" href="fonts/fonts.css">'), "root Sphere inlines fonts instead of linking them");
-expect(rootPage.includes('rel="canonical" href="https://dr.eamer.dev/games/hexsweeper/"'), "root canonical is wrong");
+expect(rootPage.includes('rel="canonical" href="https://lukesteuber.com/games/hexsweeper/"'), "root canonical is wrong");
 expect(rootPage.includes('location.replace("play.html" + location.search + location.hash)'), "legacy ?mode= root queries do not forward to play.html");
 expect(!rootPage.includes("user-scalable=no"), "root Sphere disables browser zoom");
 expect(rootPage.includes('data-goatcounter="https://stats.dr.eamer.dev/count"'), "root analytics tag is missing");
@@ -129,7 +129,7 @@ for (const [label, page, canonical] of [
   ["Infinite", infinite, "/infinite.html"],
   ["Classic", bounded, "/bounded.html"],
 ]) {
-  expect(page.includes(`rel="canonical" href="https://dr.eamer.dev/games/hexsweeper${canonical}"`), `${label} canonical is wrong`);
+  expect(page.includes(`rel="canonical" href="https://lukesteuber.com/games/hexsweeper${canonical}"`), `${label} canonical is wrong`);
 }
 // Every web game stands alone: nothing links back to the launcher.
 for (const [label, page] of [["Infinite", infinite], ["Classic", bounded], ["Root", rootPage], ["Sphere", sphere]]) {
