@@ -23,14 +23,10 @@ web-only; they are not in this binary.
 
 ## App icon
 
-The icon is the game's sphere as black line work on white paper, the same
-picture the Minimal index uses. `node scripts/sphere-icon-svg.mjs --stroke 0.55`
-writes the vector source, `design/icon/app-icon.svg`, from the game's own
-`sphere/hexasphere.js`; `python3 scripts/draw-icons.py` renders every size from
-it (iOS light, dark and tinted, the Android adaptive, monochrome and legacy
-launchers, the F-Droid listing icon and the Amazon images). It needs resvg and
-Pillow. The Android 12+ splash shows the white monochrome layer on the dark
-splash ground.
+The app icon shows a close-up of the black game sphere with red tiles.
+From `app/`, run `pnpm icons:generate` to render the native icons from the
+game in headless Chrome, or `pnpm icons:generate:android` for Android only.
+The Android 12 and later splash screen uses the launcher foreground image.
 
 ## Where to get it
 

@@ -40,7 +40,7 @@ og-frames/
 # the live site (this repo root IS the deployed web root).
 build/
 
-# Web game tab and home-screen icons, drawn by app/scripts/draw-icons.py.
+# Web game tab and home-screen icons.
 !favicon/
 !favicon/*.png
 

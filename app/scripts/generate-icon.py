@@ -1,10 +1,6 @@
 #!/usr/bin/env python3
 """Build native icons from the game and mirror the committed splash to Android.
 
-Since 2026-12-08 the app icon is the line sphere drawn by scripts/draw-icons.py
-(pnpm icons:generate). Running this script would put the older board-render
-icon back over it; use it only for the splash.
-
 The icon is the game, not an illustration of it: this drives the real sphere in
 headless Chrome (Glow theme on near-black), crops to the sphere itself, and
 writes both native platforms' icon slots. The designed iOS splash is preserved
