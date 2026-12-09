@@ -87,7 +87,7 @@ and the other app builds, and the screenshot, for the web game;
    fdroiddata recipe's `AllowedAPKSigningKeys` names the release
    certificate, SHA-256
    `404fd13d59f95b59fb9342e20e5953b15603832dda8ca75181c959b41fb5d592`.
-2. Versions 1.0.12 (37), 1.0.13 (38), 1.0.15 (40), 1.0.16 (41), 1.0.17 (42), 1.0.19 (44) and 1.0.21 (46) are the F-Droid build's alone: the F-Droid APK and the
+2. Versions 1.0.12 (37), 1.0.13 (38), 1.0.15 (40), 1.0.16 (41), 1.0.17 (42), 1.0.19 (44), 1.0.21 (46) and 1.0.22 (47) are the F-Droid build's alone: the F-Droid APK and the
    direct download share an application id and signing key, so one code must
    never name two different files. 1.0.14 (39) is the direct, Google Play and
    Amazon build of November 16, built from `5df3ecc` (a short line from
@@ -102,8 +102,10 @@ and the other app builds, and the screenshot, for the web game;
    Google Play and Amazon build of December 1, 2026 (Light and Dark follow
    the system until a theme is picked; main's PR 56, ported as `e31f14c`),
    built from the commit that sets 45; 1.0.21 (46) is its F-Droid build, built
-   from the next commit, with the payload from `703badc`. The next direct or
-   store build takes 47 or higher.
+   from the next commit, with the payload from `703badc`. 1.0.22 (47) is the
+   F-Droid build of the line-sphere icon (PR 68): the 1.0.21 payload with the
+   new launcher icon, and no direct or store build of its own. The next direct
+   or store build takes 48 or higher.
    F-Droid reads the version from `app/android/app/build.gradle` as written,
    so no commit that sets 39 (`f7bdded`, `cc64a42`, `5df3ecc`), 43
    (`1d3fa9f`) or 45 may carry a `v` tag.
