@@ -106,9 +106,12 @@ build at 46 would give one code two files). The direct download serves
 `1.0.20 (45)`, dated December 1, 2026; Amazon serves `1.0.14 (39)`; the
 September 4 Amazon submission recorded below was `1.0.4 (29)`.
 
-The icon in the release sources is the black game sphere close-up with red
-tiles. The release versions are F-Droid 1.0.22 (47) and iOS 1.0.7 (79).
-The iOS version is stamped at archive time, as with 1.0.5 (76) and 1.0.6 (78).
+F-Droid 1.0.22 (47) and iOS 1.0.7 (79), stamped at archive like 1.0.5 (76)
+and 1.0.6 (78), carry the line-sphere icon of PR 68 (December 8, 2026). On
+December 9, 2026 Luke asked for the earlier icon back: the black sphere
+close-up with red tiles (`tools/assets/hexsweeper-logo.png`), which the F-Droid
+and Amazon listings never stopped showing. It is on `main` but in no build
+yet; the next Android and iOS builds carry it.
 
 1.0.20 (45) and 1.0.21 (46) bring the payloads pinned above to Android: Light
 and Dark follow the system until a theme is picked. The folded iPhone Duo

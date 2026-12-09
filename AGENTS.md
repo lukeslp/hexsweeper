@@ -73,10 +73,12 @@ and its version stamp. Never ship it in the app payloads.
 
 ## App icon and favicons
 
-The app icon and the site icons show a close-up of the black game sphere
-with red tiles. See [App icon](app/README.md#app-icon) for the native icon
-generator. The web uses `favicon/favicon.ico` and separate PNGs for the
-32-pixel tab icon and Apple touch icon.
+The app icon and the site icons are the close-up of the black game sphere
+with red tiles (restored December 9, 2026, after a day as the line sphere of
+PR 68). Its master is `tools/assets/hexsweeper-logo.png`; see
+[App icon](app/README.md#app-icon). The web uses `favicon/favicon.ico` (16,
+32, 48), `favicon/favicon-32.png` and `favicon/apple-touch-icon.png`, the
+files the site served before PR 68; they are bitmaps with no SVG source.
 
 The favicon links use `?v=4`. When the web icons change, update the stamp
 in `FLAT_ICONS` in `tools/export-collection.py` and in the authored pages

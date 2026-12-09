@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Build native icons from the game and mirror the committed splash to Android.
 
+Since 2026-12-09 the app icon is tools/assets/hexsweeper-logo.png, copied to the
+iOS slot as is; `pnpm icons:generate` copies it and runs --android-only. Run
+without --android-only, this script renders the older Glow board icon over it.
+
 The icon is the game, not an illustration of it: this drives the real sphere in
 headless Chrome (Glow theme on near-black), crops to the sphere itself, and
 writes both native platforms' icon slots. The designed iOS splash is preserved

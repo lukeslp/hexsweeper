@@ -23,10 +23,15 @@ web-only; they are not in this binary.
 
 ## App icon
 
-The app icon shows a close-up of the black game sphere with red tiles.
-From `app/`, run `pnpm icons:generate` to render the native icons from the
-game in headless Chrome, or `pnpm icons:generate:android` for Android only.
-The Android 12 and later splash screen uses the launcher foreground image.
+The app icon is the close-up of the black game sphere with red tiles that the
+F-Droid and Amazon listings and the web favicons show. Its master is
+`../tools/assets/hexsweeper-logo.png` (1024 px); nothing re-renders it. From
+`app/`, `pnpm icons:generate` copies it to the iOS icon
+(`AppIcon-512@2x.png`) and runs `scripts/generate-icon.py --android-only`,
+which sizes that file into the Android legacy and adaptive launchers (needs
+Pillow). Run without `--android-only`, `generate-icon.py` renders the game in
+headless Chrome and writes a different icon, an older Glow board close-up, so
+don't. The Android 12 and later splash uses the launcher foreground.
 
 ## Where to get it
 
