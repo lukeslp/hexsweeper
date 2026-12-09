@@ -110,8 +110,11 @@ F-Droid 1.0.22 (47) and iOS 1.0.7 (79), stamped at archive like 1.0.5 (76)
 and 1.0.6 (78), carry the line-sphere icon of PR 68 (December 8, 2026). On
 December 9, 2026 Luke asked for the earlier icon back: the black sphere
 close-up with red tiles (`tools/assets/hexsweeper-logo.png`), which the F-Droid
-and Amazon listings never stopped showing. It is on `main` but in no build
-yet; the next Android and iOS builds carry it.
+and Amazon listings never stopped showing. iOS 1.0.8 (80), stamped at archive
+from 5b6f93f, carries it: IPA SHA-256 5f7c4d3f…81ec, uploaded and VALID on
+December 9, 2026, in internal testing and "Hive game" (Beta App Review submitted), and App Store
+version 1.0.8 (release after approval) submitted for App Review the same day. 1.0.7 (79) was never
+submitted. The next Android build, 1.0.23 (48), carries it too.
 
 1.0.20 (45) and 1.0.21 (46) bring the payloads pinned above to Android: Light
 and Dark follow the system until a theme is picked. The folded iPhone Duo
