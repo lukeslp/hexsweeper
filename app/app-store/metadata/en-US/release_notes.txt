@@ -1,1 +1,1 @@
-Hexsweeper has a new icon: the game's sphere, drawn in black lines on white.
+The app icon is the sphere close-up again: the black sphere with its red tiles.
