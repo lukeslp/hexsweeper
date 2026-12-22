@@ -1232,13 +1232,15 @@
         const b = document.getElementById("reset-btn");
         if (b) b.click();
       }
-      announce("Board reset");
+      const back = typeof game.canUndo === "function" && game.canUndo();
+      announce(back ? "Board reset. Undo brings the last one back." : "Board reset");
       if (state.phase === "open" || state.phase === "rising") collapse();
     }
 
     function doUndo() {
+      const wholeSphere = typeof game.undoRestoresSphere === "function" && game.undoRestoresSphere();
       if (typeof game.undo === "function" && game.undo()) {
-        announce("Move undone");
+        announce(wholeSphere ? "Last sphere restored" : "Move undone");
         return;
       }
       const b = document.getElementById("banner-undo-btn");
