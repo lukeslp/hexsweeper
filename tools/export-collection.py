@@ -1671,7 +1671,8 @@ ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 
 # Infinite's quiet chrome (game-riffs docs/design/minimal-brief.md, Sphere's
 # quiet-chrome glyphs): a one-line readout at the top centre and a bottom bar,
-# New board · Flag mode on the left, Help and settings on the right. It replaces
+# New board · Flag mode on the left, Help and settings on the right, plus Undo
+# before Flag while New board can still be taken back. It replaces
 # play.html's glass pill (Appearance · Reset · Menu); Light / Dark lives in the
 # sheet's Look tab and follows the system until the player picks one.
 _SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"'
@@ -1681,6 +1682,7 @@ INFINITE_CHROME = f"""<main class="game">
 <div class="bar" role="toolbar" aria-label="Game controls">
   <div class="bar-group">
     <button type="button" id="reset-btn" class="ib" aria-label="New board">{_SVG}><path d="M20 11a8 8 0 1 0-2.34 5.66"/><path d="M20 4v7h-7"/></svg></button>
+    <button type="button" id="undo-btn" class="ib" aria-label="Bring back the last board" hidden>{_SVG}><path d="M9 14 4 9l5-5"/><path d="M4 9h9.5a6.5 6.5 0 1 1 0 13H11"/></svg></button>
     <button type="button" id="flag-btn" class="ib" aria-label="Flag mode" aria-pressed="false">{_SVG} class="ib-off"><path d="M6 21V4"/><path d="M6 4h10l-2 4 2 4H6"/></svg>{_SVG} class="ib-on"><path d="M6 21V4"/><path d="M6 4h10l-2 4 2 4H6z" fill="currentColor"/></svg></button>
   </div>
   <div class="bar-group">
@@ -1768,6 +1770,7 @@ body { background: var(--bg); height: 100dvh; }
   -webkit-tap-highlight-color: transparent;
   transition: opacity 0.15s, transform 0.1s;
 }
+.ib[hidden] { display: none; }
 .ib svg { width: 24px; height: 24px; }
 .ib:active { transform: scale(0.94); }
 .ib:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }

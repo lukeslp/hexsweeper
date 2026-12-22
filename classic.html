@@ -4,7 +4,8 @@
   Primary Functions/Classes: Hexsweeper.boot with default theme; lab nav chrome;
     end-of-run state (#end-note line + #again-btn disc; a loss dims the board and
     inverts the hit hex in afterFrame; Play again focuses the board canvas;
-    after a loss #undo-btn in the toolbar takes back the losing dig, one step).
+    after a loss #undo-btn in the toolbar takes back the losing dig, one step;
+    after a Reset or a size change it brings the replaced board back).
   Inputs: core.js, skin-chrome.css, optional ?size=easy|medium|hard. Outputs: Standalone classic board (not production).
 -->
 <html lang="en">
@@ -148,7 +149,7 @@ body {
   </div>
 </div>
 
-<script src="core.js?v=20260820a"></script>
+<script src="core.js?v=20261222undo"></script>
 <script>
 // keyboard prev/next
 (function(){
@@ -243,7 +244,8 @@ const classicUndo = document.getElementById("undo-btn");
 function showClassicEnd(win, api) {
   // A loss can be taken back one step, as on Sphere: a forced guess on M or L
   // should not cost the whole board.
-  classicUndo.hidden = win || !api.canUndo();
+  syncClassicUndo();
+  if (!win && api.canUndo()) classicUndo.hidden = false;
   const seconds = api.state.timeElapsed | 0;
   classicEndNote.textContent = win ? "Board cleared" : "Mine hit";
   const spoken = document.createElement("span");
@@ -255,10 +257,17 @@ function showClassicEnd(win, api) {
   classicAgain.hidden = false;
 }
 
+// Between runs Undo shows only while a Reset or a size change can be taken back.
+function syncClassicUndo() {
+  const replaced = classicGame ? classicGame.replacedRun() : null;
+  classicUndo.hidden = !replaced;
+  classicUndo.setAttribute("aria-label", replaced ? "Bring back the last board" : "Undo last move");
+}
+
 function hideClassicEnd() {
   classicEndNote.textContent = "";
   classicAgain.hidden = true;
-  classicUndo.hidden = true;
+  syncClassicUndo();
 }
 
 function drawClassicEnd(ctx, api) {
@@ -303,9 +312,15 @@ classicGame = Hexsweeper.boot({
       showClassicEnd(win, api);
     },
     onReset: hideClassicEnd,
-    onUndo() {
+    onReplacedRun: syncClassicUndo,
+    onUndo(api, { run }) {
       hideClassicEnd();
-      scheduleClassicSave();
+      if (run) {
+        try { localStorage.setItem(CLASSIC_SIZE_KEY, api.state.currentDifficulty); } catch (_) {}
+      }
+      // A lost board comes back lost, with its own Undo for the losing move.
+      if (api.state.isGameOver) showClassicEnd(false, api);
+      else scheduleClassicSave();
     },
     afterFrame: drawClassicEnd,
     onClearPersist() {
@@ -326,12 +341,14 @@ classicAgain.addEventListener("click", () => {
 
 // Undo hides itself too, so the board takes focus; the end line says what happened.
 classicUndo.addEventListener("click", () => {
+  const board = !!classicGame.replacedRun();
   if (!classicGame.undo()) return;
   document.getElementById("gameCanvas").focus({ preventScroll: true });
+  if (classicGame.state.isGameOver) return;
   classicEndNote.textContent = "";
   const spoken = document.createElement("span");
   spoken.className = "sr-only";
-  spoken.textContent = "Move undone";
+  spoken.textContent = board ? "Last board restored" : "Move undone";
   classicEndNote.append(spoken);
 });
 

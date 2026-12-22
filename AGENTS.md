@@ -44,7 +44,8 @@ Its chrome follows the minimal brief (`game-riffs/docs/design/minimal-brief.md`)
 the exporter swaps play.html's glass pill for `INFINITE_CHROME` (CSS between
 `chrome:begin` / `chrome:end`): a top readout of cells cleared (an endless board
 has no honest "mines left") and a bottom bar of bare `.ib` icons, New board ·
-Flag mode on the left and Help and settings on the right, which becomes a 64px
+Flag mode on the left (with Undo before Flag only while New board can still be
+taken back) and Help and settings on the right, which becomes a 64px
 right rail on landscape phones. The score and Flag mode are not repeated in the
 sheet. Look offers System · Light · Dark: System (the default) follows
 `prefers-color-scheme` live; a Light or Dark pick is kept under

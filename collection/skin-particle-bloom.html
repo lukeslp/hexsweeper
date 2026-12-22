@@ -498,7 +498,9 @@ body {
  *   exportEndlessState, applyEndlessState, closeMenu, undo, canUndo, …) on window.Hexsweeper.
  * Notes: Endless Escape may set finishKey — reveal that safe hex to win.
  *   undo() takes back the last dig or chord (one step, flags kept);
- *   hooks.onUndo(api) lets the skin clear its end-of-run state.
+ *   hooks.onUndo(api, { run }) lets the skin clear its end-of-run state.
+ *   A Restart or size change keeps the run it replaced: undo() brings it back until
+ *   the second dig on the new board. hooks.onReplacedRun(run | null, api) says when.
  *   hooks.onReset / skin startFreshRun: chrome must be live before framing zoom.
  *   Boot skips onReset once; index.html restores autosave or calls startFreshRun.
  *   hooks.cameraLock (bool|fn): Fire-style tilt while the board fits the
@@ -719,6 +721,15 @@ body {
      */
     let undoSnapshot = null;
 
+    /*
+     * The run a Restart or a size change replaced, as on the Sphere: undo()
+     * restores it until the player's second dig on the new board lets it go.
+     * A cleared board has nothing to lose, so it is not kept. In memory only.
+     */
+    let parkedRun = null;
+    /** Digs and chords the player made on this board (the skin's opening dig is not one). */
+    let playerDigs = 0;
+
     if (!Number.isFinite(opts.initialZoom) && opts.zoomStorageKey !== false) {
       try {
         const zoomKey = opts.zoomStorageKey || "hexsweeper-zoom-v1";
@@ -815,7 +826,10 @@ body {
       ) {
         state.hooks.onClearPersist(api);
       }
-      setDifficulty(level || state.currentDifficulty);
+      // A theme swap (clearPersist: false) restores its own lane, so it keeps nothing.
+      setDifficulty(level || state.currentDifficulty, {
+        parked: clearPersist ? runToPark() : null,
+      });
     }
 
     if (diffOptions.length) {
@@ -993,20 +1007,28 @@ body {
       setFinish(q, r) {
         return setFinishCell(q, r);
       },
-      /** True when the last dig or chord can be taken back. */
+      /** True when the last dig or chord can be taken back, or a replaced run restored. */
       canUndo() {
-        return !!undoSnapshot;
+        return !!(undoSnapshot || parkedRun);
+      },
+      /** The run the next undo() would bring back after a Restart, or null. */
+      replacedRun() {
+        return parkedRun && !undoSnapshot ? { over: !!parkedRun.data.over } : null;
       },
       /**
        * Take back the last dig or chord (one step). After a mine hit this
-       * reopens the board as it stood before the detonation.
+       * reopens the board as it stood before the detonation; right after a
+       * Restart or a size change it brings back the board that was replaced.
        * @returns {boolean} false when there is nothing to undo
        */
       undo() {
         return restoreUndo();
       },
-      /** Debug / skin helper: dig a cell by axial key or Cell. */
-      dig(target) {
+      /**
+       * Debug / skin helper: dig a cell by axial key or Cell. `opening` marks
+       * the skin's own first dig, which is not a move of the player's.
+       */
+      dig(target, { opening = false } = {}) {
         if (state.isGameOver) return false;
         let cell = target;
         if (typeof target === "string") cell = state.map.get(target);
@@ -1014,7 +1036,7 @@ body {
           cell = state.map.get(`${target.q},${target.r}`) || target;
         }
         if (!cell || cell.revealed || cell.flagged || cell._riftTorn) return false;
-        reveal(cell);
+        reveal(cell, opening);
         return true;
       },
     };
@@ -1370,6 +1392,7 @@ body {
 
     function resetGame(options = {}) {
       undoSnapshot = null;
+      playerDigs = 0;
       state.map.clear();
       state.camX = 0;
       state.camY = 0;
@@ -1410,6 +1433,7 @@ body {
       }
       stopTimer();
       updateUI();
+      setParkedRun(options.parked || null);
       if (
         options.skipHooks !== true &&
         typeof state.hooks.onReset === "function"
@@ -2043,9 +2067,71 @@ body {
       applyViewZoom(state.viewZoom * factor, anchor);
     }
 
-    function captureUndo() {
+    function setParkedRun(run) {
+      if (run === parkedRun) return;
+      parkedRun = run;
+      if (typeof state.hooks.onReplacedRun === "function") {
+        state.hooks.onReplacedRun(api.replacedRun(), api);
+      }
+    }
+
+    /** Before a Restart or a size change: the run worth keeping, or null. */
+    function runToPark() {
+      // Restart tapped twice: the board in between has at most one dig, so the
+      // run worth keeping is the one already parked.
+      if (parkedRun) return parkedRun;
+      const begun = playerDigs > 0 || state.flagsPlaced > 0;
+      if (!begun || (state.isGameOver && state.win)) return null;
+      const data = exportRunState();
+      // A flood still rolling out counts as open, as it does for the move undo.
+      if (state.floodPending) {
+        state.map.forEach((c) => {
+          if (!c._pendingReveal) return;
+          data.revealed.push(`${c.q},${c.r}`);
+          data.cleared++;
+        });
+      }
+      return {
+        data,
+        undo: undoSnapshot,
+        playerDigs,
+        detonator: state.detonator ? `${state.detonator.q},${state.detonator.r}` : null,
+        midFlood: state.floodPending > 0,
+        densityLocked: state._densityLocked,
+      };
+    }
+
+    function restoreParkedRun() {
+      if (!parkedRun) return false;
+      const run = parkedRun;
+      if (!applyRunState(run.data)) return false;
+      undoSnapshot = run.undo;
+      playerDigs = run.playerDigs;
+      state.detonator = (run.detonator && state.map.get(run.detonator)) || null;
+      state._densityLocked = run.densityLocked;
+      if (run.midFlood && !state.isGameOver) {
+        // An endless wave may have reached the old rim: let it roll on.
+        if (state.endless) {
+          state.map.forEach((c) => {
+            if (c.revealed && !c.isMine && c.neighborMines === 0) floodFrom(c);
+          });
+          state._growAfterFlood = state.floodPending > 0;
+        }
+        if (!state.floodPending) checkWin();
+      }
+      syncCursor();
+      if (typeof state.hooks.onUndo === "function") state.hooks.onUndo(api, { run: true });
+      return true;
+    }
+
+    function captureUndo(opening) {
+      if (!opening) {
+        playerDigs++;
+        if (playerDigs > 1) setParkedRun(null);
+      }
       // The first dig places the mines around itself, so it can never lose.
-      if (state.isFirstClick) {
+      // While a replaced run waits, Undo is for that run, not for this dig.
+      if (state.isFirstClick || parkedRun) {
         undoSnapshot = null;
         return;
       }
@@ -2057,7 +2143,7 @@ body {
     }
 
     function restoreUndo() {
-      if (!undoSnapshot) return false;
+      if (!undoSnapshot) return restoreParkedRun();
       const snap = undoSnapshot;
       undoSnapshot = null;
       let cleared = 0;
@@ -2084,13 +2170,13 @@ body {
       if (!state.isFirstClick) startTimer(state.timeElapsed);
       syncCursor();
       updateUI();
-      if (typeof state.hooks.onUndo === "function") state.hooks.onUndo(api);
+      if (typeof state.hooks.onUndo === "function") state.hooks.onUndo(api, { run: false });
       return true;
     }
 
-    function reveal(cell) {
+    function reveal(cell, opening) {
       if (!cell || cell._riftTorn || cell._pendingReveal) return;
-      captureUndo();
+      captureUndo(opening);
       if (state.isFirstClick) {
         startTimer();
         placeMines(cell.q, cell.r);
@@ -2294,6 +2380,7 @@ body {
     function gameOver(win) {
       state.isGameOver = true;
       state.win = win;
+      if (win) setParkedRun(null);
       stopTimer();
       const reason = state.endReason || (win ? "win" : "mine");
       // Rift catch: don't spoil the board with revealed mines — the tear is the death.
@@ -2417,6 +2504,10 @@ body {
       if (!data || data.v !== 1 || typeof data.endless !== "boolean") return false;
       if (!!data.endless !== !!state.endless) return false;
       undoSnapshot = null;
+      playerDigs = data.first ? 0 : 1;
+      // The board being replaced may still be rolling out a flood.
+      state.floodPending = 0;
+      state._growAfterFlood = false;
       stopTimer();
       if (data.difficulty && state.config[data.difficulty]) {
         state.currentDifficulty = data.difficulty;
@@ -2498,6 +2589,7 @@ body {
       }
 
       updateUI();
+      setParkedRun(null);
       if (!state.isFirstClick && !state.isGameOver) {
         startTimer(state.timeElapsed);
       }

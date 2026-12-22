@@ -58,8 +58,8 @@ python3 tools/export-collection.py --check   # generated pages match their sourc
 python3 tools/export-choices-lab.py --check
 ```
 
-`node sphere/test-undo-reset.js` and `node wheel/test-drowned-blast.js` also
-pass but are not in CI. The browser
+`node sphere/test-undo-reset.js`, `node wheel/test-undo-reset.js` and
+`node wheel/test-drowned-blast.js` also pass but are not in CI. The browser
 checks (`glitch-sphere/test-browser.mjs`, `flux-sphere/test-browser.mjs`,
 `tools/test-sphere-dialog-focus.mjs`, `tools/test-native-ui-session.mjs`) need
 Chrome, and the last two need Playwright, found through `HEX_PLAYWRIGHT_MODULE`.
@@ -231,7 +231,11 @@ also dims the board and marks the hex that went off as a dark cell with a
 light mine, and puts **Undo** in the toolbar beside the disc: one step back to
 the board as it stood before the losing dig or chord, flags kept (Medium and
 Large often force a guess, so a detonation should not cost the board). A win
-offers no Undo. On the web Sphere, a touch tap on a face that perspective has
+offers no Undo. A mistaken Reset, New board or size change on Classic or
+Infinite can be taken back too: an Undo button appears at the lower left (before
+Flag on Infinite) and brings the replaced board back whole, until the second dig
+on the new one. It is kept in memory only, a cleared board is not kept, and
+Infinite does not offer a lost board, as it has no Undo for a loss. On the web Sphere, a touch tap on a face that perspective has
 squeezed below half its width near the rim turns that face to the front
 instead of digging or flagging it; mouse clicks act directly, and the native
 payload keeps acting directly until it opts in (`rimTapTurns`).
@@ -442,7 +446,8 @@ Hexsweeper.boot({
     layout, onRelayout, onReset, onExpand, onMaxRadius,
     transformPoint, hitTest, usePathHitTest, sortCells,
     cameraLock, // bool|fn: drag updates pointer tilt, not cam (Fire)
-    onUndo, // api.undo() took back the last dig or chord (one step)
+    onUndo, // (api, { run }): undo() took back a dig or chord, or (run) a Reset
+    onReplacedRun, // (run | null, api): whether undo() can bring back a replaced run
     beforeFrame, drawCell, decorateCell, afterFrame,
     onReveal, onFlag, onGameOver,
   },
@@ -608,6 +613,9 @@ unflagged face that turns out to be a mine is uncovered and armed where it
 stands, and only one may light across the whole blast. Undo rewinds the dig
 that armed the mine, blast and all; `drownedBlast` deliberately takes no
 snapshot of its own, since at that point the mine is already `revealed`.
+After a Reset or a size change, Undo brings the replaced sphere back whole, as
+on the Sphere (`node wheel/test-undo-reset.js`); a mine that was armed returns
+with its fuse held until the player turns the sphere.
 Above the waterline the fuse still ends the run.
 
 The chord rule lives in two shared halves: `chordTargets()` (is this face
