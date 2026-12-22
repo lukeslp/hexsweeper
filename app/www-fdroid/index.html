@@ -840,6 +840,10 @@ body.quiet-chrome-ui .hud-help-fixed {
   pointer-events: none;
 }
 .qc-group { display: flex; gap: 6px; pointer-events: auto; }
+/* New sphere sits between the two buttons a player uses all game, so it gets
+   air on both sides (issue #67). On the web controls.js moves it to the top
+   left, out of this group. */
+.qc-group .qc-reset { margin-inline: 12px; }
 .qc-btn {
   appearance: none;
   width: 48px;
@@ -2136,7 +2140,8 @@ window.HEXSWEEPER_WHEEL_HREF = "wheel.html";
  * Flood: logic immediate, paint staggered by BFS ring (mirrors flat core.js wave).
  * Persist: autosave mid-run (localStorage + sessionStorage `hexsweeper-sphere-run-v2`).
  * Soft/hard browser reload restores; only UX Reset (or size change) clears the run.
- * No window.confirm dialogs — Reset/size are deliberate. Welcome follows the surface's entry policy.
+ * No window.confirm dialogs: Reset and a size change act at once, and Undo brings the replaced sphere back.
+ * Welcome follows the surface's entry policy.
  * Flags: pure red fill only (no glyph); stand proud of the shell as pins.
  * Author: Luke Steuber <luke@lukesteuber.com>
  */
@@ -3202,6 +3207,10 @@ window.HEXSWEEPER_WHEEL_HREF = "wheel.html";
       dragging: false,
       /** Board sizes (face counts) that take the light Android motion frames. */
       lightMotionFaces: new Set(),
+      /** Per board size: how long its light frames hold, and until when. */
+      lightMotionHolds: new Map(),
+      /** When this drag last turned the sphere; 0 for a finger that has not. */
+      dragTurnAt: 0,
       dragStart: null,
       flagMode: false,
       hovered: -1,
@@ -3369,6 +3378,14 @@ window.HEXSWEEPER_WHEEL_HREF = "wheel.html";
      * the one move players want back.
      */
     let undoSnapshot = null;
+    /*
+     * The run a Reset or a size change replaced (issue #67: on a phone Reset is
+     * a thumb's width from Undo). Undo restores it while the new sphere has
+     * nothing of its own to lose; the second dig there lets it go. Kept in
+     * memory only, like the move undo. Canonical sphere only: a variant's
+     * reset ends its run for good (sphere/test-variant-contract.js).
+     */
+    let parkedRun = null;
     let variantRevealMutationDepth = 0;
 
     function variantContext(extra) {
@@ -3464,6 +3481,7 @@ window.HEXSWEEPER_WHEEL_HREF = "wheel.html";
         revealed[i] = state.cells[i].revealed ? 1 : 0;
         flagged[i] = state.cells[i].flagged ? 1 : 0;
       }
+      if (revealed.includes(1)) parkedRun = null;
       undoSnapshot = {
         revealed,
         flagged,
@@ -3476,8 +3494,29 @@ window.HEXSWEEPER_WHEEL_HREF = "wheel.html";
       if (variant) undoSnapshot.variant = callVariant("captureUndo");
     }
 
+    /** Before Reset or a size change: keep the run it is about to replace. */
+    function parkRun() {
+      if (variant) return;
+      // Reset tapped twice, or one size after another: the sphere in between
+      // has nothing open, so the run worth keeping is the one already parked.
+      if (parkedRun && !state.cells.some((c) => c.revealed)) return;
+      const data = exportRunState();
+      if (!data) return;
+      parkedRun = { data, undo: undoSnapshot, detonatorIdx: state.detonatorIdx };
+    }
+
+    function restoreParkedRun() {
+      if (!parkedRun) return false;
+      const run = parkedRun;
+      parkedRun = null;
+      if (!applyRunState(run.data, run)) return false;
+      showCountStyleToast("Sphere restored");
+      scheduleFrame();
+      return true;
+    }
+
     function restoreUndo() {
-      if (!undoSnapshot) return false;
+      if (!undoSnapshot) return restoreParkedRun();
       const snap = undoSnapshot;
       const startsContinuation =
         !!variant && state.isGameOver && completionEmitted;
@@ -3750,7 +3789,8 @@ window.HEXSWEEPER_WHEEL_HREF = "wheel.html";
       if (!SIZE_ORDER.includes(val)) return false;
       // Same size already — no wipe (S/M/L keys while already there).
       if (val === state.difficulty && restart !== false) return true;
-      // No browser confirm — size button is the deliberate wipe (same as Reset).
+      // No browser confirm: Undo brings the old sphere back (same as Reset).
+      if (restart !== false) parkRun();
       state.difficulty = val;
       syncSizeChrome();
       try {
@@ -3776,8 +3816,9 @@ window.HEXSWEEPER_WHEEL_HREF = "wheel.html";
     }
 
     function requestReset(optsReset) {
-      // Reset control is intentional — no window.confirm dialog.
+      // No window.confirm dialog: Undo brings the old sphere back.
       hideBanner();
+      parkRun();
       resetGame();
       if (typeof showCountStyleToast === "function") {
         showCountStyleToast("New sphere");
@@ -5073,7 +5114,12 @@ window.HEXSWEEPER_WHEEL_HREF = "wheel.html";
       return flushPersist();
     }
 
-    function applyRunState(data) {
+    /**
+     * Load a saved run. `parked` is set when Undo brings back a replaced
+     * sphere: it carries what a save leaves out, the run's own undo step and
+     * the mine that ended it.
+     */
+    function applyRunState(data, parked) {
       if (!data || data.kind !== runKind) return false;
       if (data.v !== 1 && data.v !== 2) return false;
       if (!SIZE_ORDER.includes(data.difficulty)) return false;
@@ -5123,7 +5169,13 @@ window.HEXSWEEPER_WHEEL_HREF = "wheel.html";
       }
       computeCountsFor(candidateTiles, candidateCells);
 
-      const candidateFlags = Number.isFinite(data.flags) ? data.flags | 0 : flags;
+      // A clear saved before the engine planted them reopens finished too.
+      // Its flag count is then read off the board, not taken from the save.
+      const cleared = !variant && !!data.over && !!data.won;
+      if (cleared) plantRemainingFlags(candidateCells);
+      const candidateFlags = cleared
+        ? candidateCells.reduce((n, c) => n + (c.flagged ? 1 : 0), 0)
+        : Number.isFinite(data.flags) ? data.flags | 0 : flags;
       const candidateMineCount = Number.isFinite(data.mineCount)
         ? data.mineCount | 0
         : mineList.length || Math.max(1, Math.round(n * cfg.minePct));
@@ -5184,6 +5236,7 @@ window.HEXSWEEPER_WHEEL_HREF = "wheel.html";
         return false;
       }
 
+      const wasSuspended = persistSuspended;
       persistSuspended = true;
       stopTimer();
       clearEndFx();
@@ -5196,7 +5249,7 @@ window.HEXSWEEPER_WHEEL_HREF = "wheel.html";
       state.isFirstClick = candidateState.isFirstClick;
       state.isGameOver = candidateState.isGameOver;
       state.won = candidateState.won;
-      state.detonatorIdx = candidateState.detonatorIdx;
+      state.detonatorIdx = parked ? parked.detonatorIdx : candidateState.detonatorIdx;
       state.flagsPlaced = candidateFlags;
       state.mineCount = candidateMineCount;
       state.timeElapsed = candidateState.timeElapsed;
@@ -5215,7 +5268,8 @@ window.HEXSWEEPER_WHEEL_HREF = "wheel.html";
       runId = variant ? restoredRunId || createRunId() : null;
       completionEmitted = variant && !!data.completionEmitted;
       if (variant) lastVariantState = data.variant === undefined ? null : data.variant;
-      undoSnapshot = null;
+      undoSnapshot = parked ? parked.undo : null;
+      parkedRun = null;
 
       syncSizeChrome();
       try {
@@ -5233,7 +5287,8 @@ window.HEXSWEEPER_WHEEL_HREF = "wheel.html";
         showTerminalBanner(state.won);
       }
 
-      persistSuspended = false;
+      // A preview board (?deal=1, ?take=) stays out of the player's save.
+      persistSuspended = wasSuspended;
       // Re-write under v2 key so legacy saves migrate.
       flushPersistResult();
       return true;
@@ -5871,11 +5926,36 @@ window.HEXSWEEPER_WHEEL_HREF = "wheel.html";
       return state.lastBest;
     }
 
+    /**
+     * A clear opens every safe face, so the faces still covered are all mines.
+     * Left as they were they read as unsolved under "Cleared the sphere!",
+     * with the readout still counting them (issue #50). The classic game
+     * plants those flags itself when the last safe cell opens; so does this.
+     * Returns how many it planted. Canonical sphere only: a variant's flags
+     * carry its own meaning (Flux marks the twin of every flag).
+     */
+    function plantRemainingFlags(cells) {
+      if (variant) return 0;
+      let planted = 0;
+      for (const cell of cells) {
+        if (!cell.isMine || cell.revealed || cell.flagged) continue;
+        cell.flagged = true;
+        planted++;
+      }
+      return planted;
+    }
+
     function gameOver(won) {
       if (state.isGameOver) return false;
       state.isGameOver = true;
       state.won = won;
       stopTimer();
+      if (won) {
+        // Before the card (it photographs the board) and the save. Undo
+        // restores the flags as the player had them.
+        state.flagsPlaced += plantRemainingFlags(state.cells);
+        updateUI();
+      }
       state.lastBest = null;
       if (won) recordBestTime();
       callVariant("terminal", { won, outcome: won ? "win" : "loss" });
@@ -7939,15 +8019,20 @@ window.HEXSWEEPER_WHEEL_HREF = "wheel.html";
         !!(state.theme.pureCovered || state.theme.id === "dark");
       const styleId = state.countStyle;
       const denseAndroid = IS_ANDROID_DEVICE && state.cells.length >= 642;
+      // A finger resting on the sphere moves nothing, whether it has just
+      // landed (a tap, a hold-to-flag) or has stopped mid-drag: only a drag
+      // that turned the sphere within DRAG_SETTLE_MS counts, or the light
+      // frames blank the counts at every touch.
       const moving =
         denseAndroid &&
         ((state.ambientSpin && !state.reduceMotion) ||
-          state.dragging ||
+          (state.dragging &&
+            state.dragTurnAt > 0 &&
+            now - state.dragTurnAt < DRAG_SETTLE_MS) ||
           Math.abs(state.targetRotY - state.rotY) > 0.0008 ||
           Math.abs(state.targetRotX - state.rotX) > 0.0008 ||
           Math.abs(state.targetRotZ - state.rotZ) > 0.0008);
-      const fastInteraction =
-        moving && state.lightMotionFaces.has(state.cells.length);
+      const fastInteraction = moving && lightMotionHeld(now);
       if (denseAndroid) noteMotionFrame(now, moving, fastInteraction);
       const projected = getProjected(fastInteraction);
 
@@ -8167,18 +8252,34 @@ window.HEXSWEEPER_WHEEL_HREF = "wheel.html";
      * frame on boards of 642 faces or more, so a Fire tablet held Amazon's
      * 25 fps floor. Moving frames now keep the full detail everywhere. Only a
      * device that measurably cannot hold the floor with it, over 16 moving
-     * frames, gets the light frames, and only for that board size until the
-     * app reloads. A gap over 250 ms is a pause (a new gesture, a hidden
-     * page), not a slow frame, so it is not counted.
+     * frames, gets the light frames, and only for that board size. A gap
+     * over 250 ms is a pause (a new gesture, a hidden page), not a slow
+     * frame, so it is not counted.
+     *
+     * The light frames are a hold, not a switch for the session (issue #53:
+     * one slow sample late in a long game stripped the board at every touch
+     * until the app was restarted). A slow sample holds them for
+     * LIGHT_HOLD_MS; when that lapses the next moving frames are drawn in
+     * full and measured again. Fast, and the detail stays. Slow again, and
+     * the hold doubles, up to LIGHT_HOLD_MAX_MS, so a device that really
+     * cannot hold the floor spends one sample in every sixteen minutes
+     * finding that out.
      */
     const MOTION_SAMPLE = 16;
     const MOTION_FLOOR_MS = 40;
+    const LIGHT_HOLD_MS = 60 * 1000;
+    const LIGHT_HOLD_MAX_MS = 16 * 60 * 1000;
+    // A drag counts as moving for this long after its last turn. Touch moves
+    // arrive every frame while a finger travels, so only a finger that has
+    // stopped runs past it, and the full frame comes back under it.
+    const DRAG_SETTLE_MS = 160;
     const motionGaps = [];
     let motionFaces = 0;
     let lastMotionFrameAt = 0;
     function noteMotionFrame(now, moving, light) {
-      if (motionFaces !== state.cells.length) {
-        motionFaces = state.cells.length;
+      const faces = state.cells.length;
+      if (motionFaces !== faces) {
+        motionFaces = faces;
         motionGaps.length = 0;
         lastMotionFrameAt = 0;
       }
@@ -8194,9 +8295,30 @@ window.HEXSWEEPER_WHEEL_HREF = "wheel.html";
       if (motionGaps.length < MOTION_SAMPLE) return;
       const sorted = motionGaps.slice().sort((a, b) => a - b);
       motionGaps.length = 0;
+      const hold = state.lightMotionHolds.get(faces);
       if (sorted[sorted.length >> 1] > MOTION_FLOOR_MS) {
-        state.lightMotionFaces.add(state.cells.length);
+        const ms = hold ? Math.min(hold.ms * 2, LIGHT_HOLD_MAX_MS) : LIGHT_HOLD_MS;
+        state.lightMotionHolds.set(faces, { ms, until: now + ms });
+        state.lightMotionFaces.add(faces);
+      } else if (hold) {
+        // Measured fast in full detail: the next slow sample starts over.
+        state.lightMotionHolds.delete(faces);
       }
+    }
+
+    /**
+     * Whether this board size is on the light frames now. Lapses a hold
+     * whose time is up, which is what lets the detail come back unasked.
+     */
+    function lightMotionHeld(now) {
+      const faces = state.cells.length;
+      if (!state.lightMotionFaces.has(faces)) return false;
+      const hold = state.lightMotionHolds.get(faces);
+      if (hold && now >= hold.until) {
+        state.lightMotionFaces.delete(faces);
+        return false;
+      }
+      return true;
     }
 
     function frameNeedsPaint(now) {
@@ -8331,6 +8453,7 @@ window.HEXSWEEPER_WHEEL_HREF = "wheel.html";
       const p = canvasPoint(e);
       touchMoved = false;
       state.dragging = true;
+      state.dragTurnAt = 0;
       // Anchor on the live camera, not a lagging target (avoids catch-up snap).
       // grab: camera-space direction of the sphere point under the pointer.
       state.dragStart = { x: p.x, y: p.y, grab: screenToSphere(p.x, p.y) };
@@ -8402,6 +8525,7 @@ window.HEXSWEEPER_WHEEL_HREF = "wheel.html";
           const vx = state.dragStart.x + dx * (state.invertDragX ? -1 : 1);
           const vy = state.dragStart.y + dy * (state.invertDragY ? -1 : 1);
           state.dragStart.grab = trackballTo(state.dragStart.grab, vx, vy);
+          state.dragTurnAt = performance.now();
           invalidateProjection();
           scheduleFrame();
         }
@@ -8781,7 +8905,9 @@ window.HEXSWEEPER_WHEEL_HREF = "wheel.html";
     return {
       reset: () => requestReset({ force: true }),
       undo: () => restoreUndo(),
-      canUndo: () => !!undoSnapshot,
+      canUndo: () => !!(undoSnapshot || parkedRun),
+      // True when the next undo() brings back a replaced sphere, not a move.
+      undoRestoresSphere: () => !undoSnapshot && !!parkedRun,
       floodFrom,
       digAt: (index) => reveal(index),
       chordAt: (index) => chordAt(index),
@@ -10791,14 +10917,16 @@ void main() {
 
     undo.addEventListener("click", (e) => {
       e.preventDefault();
+      const sphere = typeof game.undoRestoresSphere === "function" && game.undoRestoresSphere();
       const ok = typeof game.undo === "function" && game.undo();
-      announce(ok ? "Move undone" : "Nothing to undo");
+      announce(!ok ? "Nothing to undo" : sphere ? "Last sphere restored" : "Move undone");
       paint();
     });
     reset.addEventListener("click", (e) => {
       e.preventDefault();
       if (typeof game.reset === "function") game.reset();
-      announce("New sphere");
+      const back = typeof game.undoRestoresSphere === "function" && game.undoRestoresSphere();
+      announce(back ? "New sphere. Undo brings the last one back." : "New sphere");
       paint();
     });
     flag.addEventListener("click", (e) => {
