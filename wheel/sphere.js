@@ -21,7 +21,8 @@
  *   satisfied neighbours instead of killing (drownedBlast). No silent quench.
  * Persist: autosave mid-run (localStorage + sessionStorage `hexwheel-run-v3`).
  * Soft/hard browser reload restores; only UX Reset (or size change) clears the run.
- * No window.confirm dialogs — Reset/size are deliberate. Welcome help only once, not over a restored run.
+ * No window.confirm dialogs: Reset and a size change act at once, and Undo brings the replaced sphere back.
+ * Welcome help only once, not over a restored run.
  * Flags: pure red fill only (no glyph); stand proud of the shell as pins.
  */
 (function (global) {
@@ -931,6 +932,12 @@
      * the one move players want back.
      */
     let undoSnapshot = null;
+    /*
+     * The run a Reset or a size change replaced, as in sphere/sphere.js: Undo
+     * restores it while the new sphere has nothing of its own to lose, and the
+     * second dig there lets it go. Kept in memory only, like the move undo.
+     */
+    let parkedRun = null;
 
     function captureUndo() {
       const n = state.cells.length;
@@ -942,6 +949,7 @@
         flagged[i] = state.cells[i].flagged ? 1 : 0;
         doused[i] = state.cells[i].doused ? 1 : 0;
       }
+      if (revealed.includes(1)) parkedRun = null;
       undoSnapshot = {
         revealed,
         flagged,
@@ -953,8 +961,28 @@
       };
     }
 
+    /** Before Reset or a size change: keep the run it is about to replace. */
+    function parkRun() {
+      // Reset tapped twice, or one size after another: the sphere in between
+      // has nothing open, so the run worth keeping is the one already parked.
+      if (parkedRun && !state.cells.some((c) => c.revealed)) return;
+      const data = exportRunState();
+      if (!data) return;
+      parkedRun = { data, undo: undoSnapshot, detonatorIdx: state.detonatorIdx };
+    }
+
+    function restoreParkedRun() {
+      if (!parkedRun) return false;
+      const run = parkedRun;
+      parkedRun = null;
+      if (!applyRunState(run.data, run)) return false;
+      showCountStyleToast("Sphere restored");
+      scheduleFrame();
+      return true;
+    }
+
     function restoreUndo() {
-      if (!undoSnapshot) return false;
+      if (!undoSnapshot) return restoreParkedRun();
       const snap = undoSnapshot;
       undoSnapshot = null;
       for (let i = 0; i < state.cells.length; i++) {
@@ -1247,7 +1275,8 @@
       if (!SIZE_ORDER.includes(val)) return false;
       // Same size already — no wipe (S/M/L keys while already there).
       if (val === state.difficulty && restart !== false) return true;
-      // No browser confirm — size button is the deliberate wipe (same as Reset).
+      // No browser confirm: Undo brings the old sphere back (same as Reset).
+      if (restart !== false) parkRun();
       state.difficulty = val;
       syncSizeChrome();
       try {
@@ -1273,8 +1302,9 @@
     }
 
     function requestReset(optsReset) {
-      // Reset control is intentional — no window.confirm dialog.
+      // No window.confirm dialog: Undo brings the old sphere back.
       hideBanner();
+      parkRun();
       resetGame();
       if (typeof showCountStyleToast === "function") {
         showCountStyleToast("New sphere");
@@ -2176,6 +2206,8 @@
       state.tiles = state.sphere.tiles;
       attachEdgeNeighbors();
       state.cells = state.tiles.map(() => freshCell());
+      // The step belongs to the old sphere; parkRun() has kept it if needed.
+      undoSnapshot = null;
       state.isFirstClick = true;
       state.isGameOver = false;
       state.won = false;
@@ -2417,7 +2449,12 @@
       return flushPersist();
     }
 
-    function applyRunState(data) {
+    /**
+     * Load a saved run. `parked` is set when Undo brings back a replaced
+     * sphere: it carries what a save leaves out, the run's own undo step and
+     * the mine that ended it.
+     */
+    function applyRunState(data, parked) {
       if (!data || data.kind !== "sphere") return false;
       if (data.v !== 1 && data.v !== 2 && data.v !== 3) return false;
       if (!SIZE_ORDER.includes(data.difficulty)) return false;
@@ -2425,6 +2462,7 @@
         return false;
       }
 
+      const wasSuspended = persistSuspended;
       persistSuspended = true;
       stopTimer();
       clearEndFx();
@@ -2451,20 +2489,20 @@
 
       // Size ladder changes (or corrupt saves) must not clip indices onto a smaller board.
       if (Number.isFinite(data.tileCount) && (data.tileCount | 0) !== n) {
-        persistSuspended = false;
+        persistSuspended = wasSuspended;
         return false;
       }
       const listsOutOfRange = [mineList, revealedList, flaggedList, dousedList].some((list) =>
         list.some((idx) => (idx | 0) === idx && idx >= n)
       );
       if (listsOutOfRange) {
-        persistSuspended = false;
+        persistSuspended = wasSuspended;
         return false;
       }
 
       // Started game with no mines recorded = corrupt save (post-first-dig always has mines).
       if (!data.first && mineList.length === 0 && !data.over) {
-        persistSuspended = false;
+        persistSuspended = wasSuspended;
         return false;
       }
 
@@ -2503,7 +2541,9 @@
       state.isFirstClick = !!data.first;
       state.isGameOver = !!data.over;
       state.won = !!data.won;
-      state.detonatorIdx = -1;
+      state.detonatorIdx = parked ? parked.detonatorIdx : -1;
+      undoSnapshot = parked ? parked.undo : null;
+      parkedRun = null;
       state.flagsPlaced = flags;
       state.rescueCount = actualDoused;
       state.armedMineIdx = -1;
@@ -2576,7 +2616,8 @@
         }
       }
 
-      persistSuspended = false;
+      // A preview board (?deal=1, ?take=) stays out of the player's save.
+      persistSuspended = wasSuspended;
       // Re-write under v3 key so legacy saves migrate.
       flushPersist();
       return true;
@@ -5937,7 +5978,11 @@
     return {
       reset: () => requestReset({ force: true }),
       undo: () => restoreUndo(),
-      canUndo: () => !!undoSnapshot,
+      canUndo: () => !!(undoSnapshot || parkedRun),
+      // True when the next undo() brings back a replaced sphere, not a move.
+      undoRestoresSphere: () => !undoSnapshot && !!parkedRun,
+      digAt: (index) => reveal(index),
+      flagAt: (index) => toggleFlag(index),
       floodFrom,
       chordAt: (index) => chordAt(index),
       getState: () => state,

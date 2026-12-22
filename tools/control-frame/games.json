@@ -19,6 +19,7 @@
     "id": "hex-infinite",
     "bar": ".bar",
     "restart": "reset-btn",
+    "undo": "undo-btn",
     "tools": [
       "flag-btn"
     ],

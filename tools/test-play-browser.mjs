@@ -8,6 +8,8 @@
 //   3. Sphere, web and app page (build/app, so run export-collection.py --app
 //      first): on a 320px phone New sphere stands clear of its neighbors, and
 //      Undo right after it brings the old sphere back.
+//   4. Classic and Infinite: the same for Reset, New board and a size change,
+//      which share the flat engine (core.js).
 // CHROME_PATH picks the browser; HEXSWEEPER_SKIP_BROWSER=1 skips the file
 // where Chrome is not installed. PORT pins the local server (default: any).
 
@@ -319,6 +321,137 @@ try {
     expect(await evaluate(board) === played, `${path}: Undo did not bring the old sphere back`);
     expect(await evaluate("!!localStorage.getItem('hexsweeper-sphere-run-v2')"), `${path}: the restored sphere is not saved`);
   }
+
+  // ---- 4. Classic and Infinite: a mistaken Reset (the flat engine, core.js) --
+  const flat = (game) => ({
+    // What a player would call "my board", in one string.
+    board: `JSON.stringify((() => { const s = ${game}.state, on = (t) => [...s.map.values()].filter(t).map((c) => c.q + "," + c.r).sort(); return { size: s.currentDifficulty, first: s.isFirstClick, over: s.isGameOver, time: s.timeElapsed, cleared: s.clearedSafe, flagsPlaced: s.flagsPlaced, open: on((c) => c.revealed), flags: on((c) => c.flagged), zoom: +s.viewZoom.toFixed(3), cam: [Math.round(s.camTX), Math.round(s.camTY)] }; })())`,
+    mines: `(() => [...${game}.state.map.values()].filter((c) => c.isMine).map((c) => c.q + "," + c.r))()`,
+    settled: () => waitFor(() => evaluate(`${game}.state.floodPending === 0`), "flood never settled"),
+    // The first dig if the board needs one, two more on numbers, a flag, 42 seconds.
+    play: `(() => { const g = ${game}; if (g.state.isFirstClick) g.dig("0,0"); const all = () => [...g.state.map.values()].filter((c) => !c.revealed && !c.flagged); for (let i = 0; i < 2; i++) g.dig(all().filter((c) => !c.isMine && c.neighborMines > 0).sort((a, b) => a.ring - b.ring)[0]); g.toggleFlag(all().filter((c) => c.isMine).sort((a, b) => a.ring - b.ring)[0]); g.state.timeElapsed = 42; })()`,
+    lose: `(() => { const g = ${game}; g.dig([...g.state.map.values()].filter((c) => c.isMine && !c.flagged && !c.revealed).sort((a, b) => a.ring - b.ring)[0]); })()`,
+  });
+  const shown = (id) => evaluate(visible(id));
+
+  await device({ width: 320, height: 568, touch: true });
+  const classicReady = "(typeof classicGame === 'object' && !!classicGame) && document.body.dataset.controlFrame === 'hex-classic'";
+  await open("/bounded.html?size=easy", classicReady);
+  await evaluate(`localStorage.clear(); localStorage.setItem("hexsweeper-effects-v1", "reduced")`);
+  await open("/bounded.html?size=easy", classicReady);
+  const classic = flat("classicGame");
+  await tap("reset-btn");
+  expect(!(await shown("undo-btn")), "Classic: Reset on an untouched board offers Undo");
+  await evaluate(classic.play);
+  await classic.settled();
+  const classicPlayed = await evaluate(classic.board);
+  const classicMines = JSON.stringify(await evaluate(classic.mines));
+  await tap("reset-btn");
+  expect(await evaluate("classicGame.state.isFirstClick && classicGame.state.clearedSafe === 0"), "Classic: Reset did not deal a fresh board");
+  expect(await shown("undo-btn"), "Classic: Undo is not offered right after Reset");
+  expect(await evaluate(`document.getElementById("undo-btn").getAttribute("aria-label") === "Bring back the last board"`), "Classic: after Reset, Undo does not say it brings the board back");
+  const [classicUndoBox, classicResetBox] = await Promise.all(["undo-btn", "reset-btn"].map(box));
+  expect(classicUndoBox.w >= 48 && classicUndoBox.h >= 48, "Classic: Undo is under 48px");
+  expect(apart(classicUndoBox, classicResetBox) >= 16, "Classic: Undo is under 16px from Reset");
+  await tap("undo-btn");
+  expect(await evaluate(classic.board) === classicPlayed, "Classic: Undo after Reset did not bring the board back");
+  expect(JSON.stringify(await evaluate(classic.mines)) === classicMines, "Classic: Undo after Reset moved the mines");
+  expect(!(await shown("undo-btn")), "Classic: Undo stays after bringing the board back");
+  expect(await evaluate(`document.activeElement?.id === "gameCanvas" && document.getElementById("end-note").textContent === "Last board restored"`), "Classic: focus or the spoken line is wrong after the board returns");
+  await waitFor(() => evaluate("JSON.parse(localStorage.getItem('hexsweeper-classic-run-v1') || 'null')?.time >= 42"), "Classic: the restored board is not saved").catch((e) => failures.push(e.message));
+
+  // A size change, and a second one on top of it.
+  const classicAgainPlayed = await evaluate(classic.board);
+  await evaluate(`document.querySelector('.diff-option[data-val="hard"]').click()`);
+  await evaluate(`document.querySelector('.diff-option[data-val="medium"]').click()`);
+  expect(await evaluate("classicGame.state.currentDifficulty === 'medium'"), "Classic: the size did not change");
+  await tap("undo-btn");
+  expect(JSON.parse(await evaluate(classic.board)).open.join() === JSON.parse(classicAgainPlayed).open.join(), "Classic: Undo after a size change did not bring the board back");
+  expect(await evaluate("classicGame.state.currentDifficulty === 'easy' && document.querySelector('.diff-option.active').dataset.val === 'easy'"), "Classic: the old size did not come back");
+
+  // Play again instead of Undo after a mine: the lost board returns, with its own Undo.
+  const beforeLoss = JSON.parse(await evaluate(classic.board));
+  await evaluate(classic.lose);
+  await waitFor(() => evaluate("classicGame.state.isGameOver"), "Classic: digging a mine did not end the board");
+  await tap("again-btn");
+  expect(await shown("undo-btn"), "Classic: Play again after a loss offers no way back");
+  await tap("undo-btn");
+  expect(await evaluate(`classicGame.state.isGameOver && !!classicGame.state.detonator && document.getElementById("end-note").textContent.startsWith("Mine hit")`), "Classic: the lost board did not come back lost");
+  expect(await shown("undo-btn") && await evaluate(`document.getElementById("undo-btn").getAttribute("aria-label") === "Undo last move"`), "Classic: the lost board came back without its Undo");
+  await tap("undo-btn");
+  expect(JSON.parse(await evaluate(classic.board)).open.join() === beforeLoss.open.join(), "Classic: the losing move was not taken back");
+
+  // The second dig on the new board lets the old one go.
+  await tap("reset-btn");
+  await evaluate(`classicGame.dig("0,0")`);
+  await classic.settled();
+  expect(await shown("undo-btn"), "Classic: one dig on the new board already lost the old one");
+  await evaluate(`(() => { const g = classicGame; g.dig([...g.state.map.values()].find((c) => !c.revealed && !c.isMine)); })()`);
+  await classic.settled();
+  expect(!(await shown("undo-btn")), "Classic: the old board is still offered after two digs");
+
+  // A board saved before this change (the same shape) resumes, then survives a Reset.
+  // (Set from another page: leaving Classic writes its live board.)
+  await open("/privacy.html", "true");
+  await evaluate(`localStorage.setItem("hexsweeper-classic-run-v1", ${JSON.stringify(JSON.stringify({ v: 1, endless: false, difficulty: "easy", density: 0.15, radius: 5, first: false, over: false, win: null, endReason: null, finish: null, cleared: 1, flags: 1, mineCount: 2, time: 9, cam: [0, 0], zoom: 1, mines: ["1,0", "3,-1"], revealed: ["0,0"], flagged: ["1,0"], torn: [], kind: "classic", savedAt: 1 }))})`);
+  await open("/bounded.html?size=easy&resume=1", classicReady);
+  const resumed = JSON.parse(await evaluate(classic.board));
+  expect(resumed.open.join() === "0,0" && resumed.flags.join() === "1,0" && resumed.time >= 9, "Classic: a save from before did not load");
+  await tap("reset-btn");
+  await tap("undo-btn");
+  expect(JSON.parse(await evaluate(classic.board)).open.join() === "0,0", "Classic: a resumed save did not survive Reset");
+
+  const infiniteReady = "(typeof HEXSWEEPER_TEST_GAME === 'object' && !!HEXSWEEPER_TEST_GAME) && document.body.dataset.controlFrame === 'hex-infinite'";
+  // The page keeps its game to itself; hand the test the API that boot returns.
+  const spy = await send("Page.addScriptToEvaluateOnNewDocument", { source: `(() => { let real; Object.defineProperty(window, "Hexsweeper", { configurable: true, get: () => real, set: (v) => { const boot = v.boot; v.boot = (...a) => (window.HEXSWEEPER_TEST_GAME = boot(...a)); real = v; } }); })()` });
+  await open("/infinite.html", infiniteReady);
+  await evaluate(`localStorage.clear(); localStorage.setItem("hexsweeper-effects-v1", "reduced")`);
+  await open("/infinite.html?fresh=1", infiniteReady);
+  const infinite = flat("HEXSWEEPER_TEST_GAME");
+  await infinite.settled();
+  expect(!(await shown("undo-btn")), "Infinite: a first visit offers Undo");
+  await tap("reset-btn");
+  await infinite.settled();
+  expect(!(await shown("undo-btn")), "Infinite: New board on an untouched board offers Undo");
+  await evaluate(infinite.play);
+  await infinite.settled();
+  await evaluate("HEXSWEEPER_TEST_GAME.setCamera(60, -40); HEXSWEEPER_TEST_GAME.setZoom(1.3, null, { persist: false })");
+  await delay(200);
+  await evaluate("HEXSWEEPER_TEST_GAME.state.timeElapsed = 42");
+  const infinitePlayed = await evaluate(infinite.board);
+  const infiniteMines = await evaluate(infinite.mines);
+  await tap("reset-btn");
+  expect(await evaluate(infinite.board) !== infinitePlayed, "Infinite: New board did not deal a new board");
+  expect(await shown("undo-btn"), "Infinite: Undo is not offered right after New board");
+  const [infUndo, infFlag, infReset] = await Promise.all(["undo-btn", "flag-btn", "reset-btn"].map(box));
+  expect(infUndo.w >= 48 && infUndo.h >= 48 && infUndo.right <= infFlag.left && apart(infUndo, infReset) >= 16, "Infinite: Undo is under 48px, after Flag, or beside New board");
+  // One dig on the new board, and Undo at once, while its flood still rolls.
+  await evaluate(`localStorage.setItem("hexsweeper-effects-v1", "full"); HEXSWEEPER_TEST_GAME.dig("0,0")`);
+  expect(await shown("undo-btn"), "Infinite: one dig on the new board already lost the old one");
+  await tap("undo-btn");
+  await infinite.settled();
+  const back = JSON.parse(await evaluate(infinite.board)), was = JSON.parse(infinitePlayed);
+  back.time = was.time = 0;
+  expect(JSON.stringify(back) === JSON.stringify(was), `Infinite: Undo after New board did not bring the board back (${Object.keys(was).filter((k) => JSON.stringify(was[k]) !== JSON.stringify(back[k])).join(", ")})`);
+  const minesBack = new Set(await evaluate(infinite.mines));
+  expect(infiniteMines.every((k) => minesBack.has(k)), "Infinite: Undo after New board moved the mines");
+  expect(!(await shown("undo-btn")), "Infinite: Undo stays after bringing the board back");
+  expect(await evaluate("Object.keys(localStorage).some((k) => { try { return JSON.parse(localStorage.getItem(k))?.time >= 42; } catch (_) { return false; } })"), "Infinite: the restored board is not saved");
+  // A second New board keeps the first run; the player's second dig lets it go.
+  await evaluate(`localStorage.setItem("hexsweeper-effects-v1", "reduced")`);
+  await tap("reset-btn");
+  await tap("reset-btn");
+  await infinite.settled();
+  expect(await shown("undo-btn"), "Infinite: a second New board lost the run worth keeping");
+  await evaluate(infinite.play);
+  await infinite.settled();
+  expect(!(await shown("undo-btn")), "Infinite: the old board is still offered after two digs");
+  await evaluate(infinite.lose);
+  await waitFor(() => evaluate("HEXSWEEPER_TEST_GAME.state.isGameOver"), "Infinite: digging a mine did not end the board");
+  await tap("reset-btn");
+  await infinite.settled();
+  expect(!(await shown("undo-btn")), "Infinite: New board after a loss offers the lost board");
+  await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: spy.identifier });
 } finally {
   try { socket?.close(); } catch (_) {}
   chrome.kill();

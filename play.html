@@ -1127,7 +1127,7 @@ body[data-mode="escape"] .menu-links {
 
 </div>
 
-<script src="core.js?v=20260820a"></script>
+<script src="core.js?v=20261222undo"></script>
 <script>
 (function () {
   "use strict";
@@ -5517,7 +5517,7 @@ body[data-mode="escape"] .menu-links {
       typeof api.dig === "function" &&
       api.state?.isFirstClick
     ) {
-      api.dig({ q: 0, r: 0 });
+      api.dig({ q: 0, r: 0 }, { opening: true });
     }
     // Pull back off that opening patch. Runs last so the dig it frames
     // already exists, and stands down on its own if a saved run replays a
@@ -6882,6 +6882,18 @@ body[data-mode="escape"] .menu-links {
       onClearPersist() {
         clearLanePersist();
       },
+      // Infinite only: New board can be taken back while the run it replaced waits.
+      onReplacedRun(run) {
+        const undoBtn = document.getElementById("undo-btn");
+        if (undoBtn) undoBtn.hidden = !run || run.over;
+      },
+      onUndo(api) {
+        cancelIntroZoom();
+        clearBlast(api.state);
+        clearSeep(api.state);
+        flushPersist();
+        showToast(`Restored · ${api.state.clearedSafe | 0} cleared`);
+      },
       onPersistTick() {
         schedulePersist();
       },
@@ -7827,6 +7839,10 @@ body[data-mode="escape"] .menu-links {
       startFreshRun(game);
     }
   }
+  // Infinite: the button hides itself on use, so focus moves to its neighbor.
+  document.getElementById("undo-btn")?.addEventListener("click", () => {
+    if (game.undo()) document.getElementById("flag-btn")?.focus({ preventScroll: true });
+  });
   document.getElementById("export-run-btn")?.addEventListener("click", () => {
     downloadPersistExport();
   });
