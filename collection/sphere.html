@@ -848,6 +848,10 @@ body.quiet-chrome-ui .hud-help-fixed {
   pointer-events: none;
 }
 .qc-group { display: flex; gap: 6px; pointer-events: auto; }
+/* New sphere sits between the two buttons a player uses all game, so it gets
+   air on both sides (issue #67). On the web controls.js moves it to the top
+   left, out of this group. */
+.qc-group .qc-reset { margin-inline: 12px; }
 .qc-btn {
   appearance: none;
   width: 48px;
@@ -2194,7 +2198,8 @@ window.HEXSWEEPER_WHEEL_HREF = "https://dr.eamer.dev/games/hexsweeper/wheel/";
  * Flood: logic immediate, paint staggered by BFS ring (mirrors flat core.js wave).
  * Persist: autosave mid-run (localStorage + sessionStorage `hexsweeper-sphere-run-v2`).
  * Soft/hard browser reload restores; only UX Reset (or size change) clears the run.
- * No window.confirm dialogs — Reset/size are deliberate. Welcome follows the surface's entry policy.
+ * No window.confirm dialogs: Reset and a size change act at once, and Undo brings the replaced sphere back.
+ * Welcome follows the surface's entry policy.
  * Flags: pure red fill only (no glyph); stand proud of the shell as pins.
  */
 (function (global) {
@@ -3546,6 +3551,14 @@ window.HEXSWEEPER_WHEEL_HREF = "https://dr.eamer.dev/games/hexsweeper/wheel/";
      * the one move players want back.
      */
     let undoSnapshot = null;
+    /*
+     * The run a Reset or a size change replaced (issue #67: on a phone Reset is
+     * a thumb's width from Undo). Undo restores it while the new sphere has
+     * nothing of its own to lose; the second dig there lets it go. Kept in
+     * memory only, like the move undo. Canonical sphere only: a variant's
+     * reset ends its run for good (sphere/test-variant-contract.js).
+     */
+    let parkedRun = null;
     let variantRevealMutationDepth = 0;
 
     function variantContext(extra) {
@@ -3641,6 +3654,7 @@ window.HEXSWEEPER_WHEEL_HREF = "https://dr.eamer.dev/games/hexsweeper/wheel/";
         revealed[i] = state.cells[i].revealed ? 1 : 0;
         flagged[i] = state.cells[i].flagged ? 1 : 0;
       }
+      if (revealed.includes(1)) parkedRun = null;
       undoSnapshot = {
         revealed,
         flagged,
@@ -3653,8 +3667,29 @@ window.HEXSWEEPER_WHEEL_HREF = "https://dr.eamer.dev/games/hexsweeper/wheel/";
       if (variant) undoSnapshot.variant = callVariant("captureUndo");
     }
 
+    /** Before Reset or a size change: keep the run it is about to replace. */
+    function parkRun() {
+      if (variant) return;
+      // Reset tapped twice, or one size after another: the sphere in between
+      // has nothing open, so the run worth keeping is the one already parked.
+      if (parkedRun && !state.cells.some((c) => c.revealed)) return;
+      const data = exportRunState();
+      if (!data) return;
+      parkedRun = { data, undo: undoSnapshot, detonatorIdx: state.detonatorIdx };
+    }
+
+    function restoreParkedRun() {
+      if (!parkedRun) return false;
+      const run = parkedRun;
+      parkedRun = null;
+      if (!applyRunState(run.data, run)) return false;
+      showCountStyleToast("Sphere restored");
+      scheduleFrame();
+      return true;
+    }
+
     function restoreUndo() {
-      if (!undoSnapshot) return false;
+      if (!undoSnapshot) return restoreParkedRun();
       const snap = undoSnapshot;
       const startsContinuation =
         !!variant && state.isGameOver && completionEmitted;
@@ -3925,8 +3960,9 @@ window.HEXSWEEPER_WHEEL_HREF = "https://dr.eamer.dev/games/hexsweeper/wheel/";
       if (!SIZE_ORDER.includes(val)) return false;
       // Same size already — no wipe (S/M/L keys while already there).
       if (val === state.difficulty && restart !== false) return true;
-      // No browser confirm — size button is the deliberate wipe (same as Reset).
+      // No browser confirm: Undo brings the old sphere back (same as Reset).
       if (restart !== false && !state.isFirstClick && !state.won) tally("restart/" + tallyBoard());
+      if (restart !== false) parkRun();
       state.difficulty = val;
       syncSizeChrome();
       try {
@@ -3952,10 +3988,11 @@ window.HEXSWEEPER_WHEEL_HREF = "https://dr.eamer.dev/games/hexsweeper/wheel/";
     }
 
     function requestReset(optsReset) {
-      // Reset control is intentional — no window.confirm dialog.
+      // No window.confirm dialog: Undo brings the old sphere back.
       // A begun board that was not cleared counts as a restart (a lost one too).
       if (!state.isFirstClick && !state.won) tally("restart/" + tallyBoard());
       hideBanner();
+      parkRun();
       resetGame();
       if (typeof showCountStyleToast === "function") {
         showCountStyleToast("New sphere");
@@ -5251,7 +5288,12 @@ window.HEXSWEEPER_WHEEL_HREF = "https://dr.eamer.dev/games/hexsweeper/wheel/";
       return flushPersist();
     }
 
-    function applyRunState(data) {
+    /**
+     * Load a saved run. `parked` is set when Undo brings back a replaced
+     * sphere: it carries what a save leaves out, the run's own undo step and
+     * the mine that ended it.
+     */
+    function applyRunState(data, parked) {
       if (!data || data.kind !== runKind) return false;
       if (data.v !== 1 && data.v !== 2) return false;
       if (!SIZE_ORDER.includes(data.difficulty)) return false;
@@ -5368,6 +5410,7 @@ window.HEXSWEEPER_WHEEL_HREF = "https://dr.eamer.dev/games/hexsweeper/wheel/";
         return false;
       }
 
+      const wasSuspended = persistSuspended;
       persistSuspended = true;
       stopTimer();
       clearEndFx();
@@ -5380,7 +5423,7 @@ window.HEXSWEEPER_WHEEL_HREF = "https://dr.eamer.dev/games/hexsweeper/wheel/";
       state.isFirstClick = candidateState.isFirstClick;
       state.isGameOver = candidateState.isGameOver;
       state.won = candidateState.won;
-      state.detonatorIdx = candidateState.detonatorIdx;
+      state.detonatorIdx = parked ? parked.detonatorIdx : candidateState.detonatorIdx;
       state.flagsPlaced = candidateFlags;
       state.mineCount = candidateMineCount;
       state.timeElapsed = candidateState.timeElapsed;
@@ -5399,7 +5442,8 @@ window.HEXSWEEPER_WHEEL_HREF = "https://dr.eamer.dev/games/hexsweeper/wheel/";
       runId = variant ? restoredRunId || createRunId() : null;
       completionEmitted = variant && !!data.completionEmitted;
       if (variant) lastVariantState = data.variant === undefined ? null : data.variant;
-      undoSnapshot = null;
+      undoSnapshot = parked ? parked.undo : null;
+      parkedRun = null;
 
       syncSizeChrome();
       try {
@@ -5417,7 +5461,8 @@ window.HEXSWEEPER_WHEEL_HREF = "https://dr.eamer.dev/games/hexsweeper/wheel/";
         showTerminalBanner(state.won);
       }
 
-      persistSuspended = false;
+      // A preview board (?deal=1, ?take=) stays out of the player's save.
+      persistSuspended = wasSuspended;
       // Re-write under v2 key so legacy saves migrate.
       flushPersistResult();
       return true;
@@ -9103,7 +9148,9 @@ window.HEXSWEEPER_WHEEL_HREF = "https://dr.eamer.dev/games/hexsweeper/wheel/";
     return {
       reset: () => requestReset({ force: true }),
       undo: () => restoreUndo(),
-      canUndo: () => !!undoSnapshot,
+      canUndo: () => !!(undoSnapshot || parkedRun),
+      // True when the next undo() brings back a replaced sphere, not a move.
+      undoRestoresSphere: () => !undoSnapshot && !!parkedRun,
       floodFrom,
       digAt: (index) => reveal(index),
       chordAt: (index) => chordAt(index),
@@ -11107,14 +11154,16 @@ void main() {
 
     undo.addEventListener("click", (e) => {
       e.preventDefault();
+      const sphere = typeof game.undoRestoresSphere === "function" && game.undoRestoresSphere();
       const ok = typeof game.undo === "function" && game.undo();
-      announce(ok ? "Move undone" : "Nothing to undo");
+      announce(!ok ? "Nothing to undo" : sphere ? "Last sphere restored" : "Move undone");
       paint();
     });
     reset.addEventListener("click", (e) => {
       e.preventDefault();
       if (typeof game.reset === "function") game.reset();
-      announce("New sphere");
+      const back = typeof game.undoRestoresSphere === "function" && game.undoRestoresSphere();
+      announce(back ? "New sphere. Undo brings the last one back." : "New sphere");
       paint();
     });
     flag.addEventListener("click", (e) => {

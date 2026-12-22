@@ -1,10 +1,13 @@
 #!/usr/bin/env node
-// Two play contracts in a real browser:
+// Three play contracts in a real browser:
 //   1. Classic (bounded.html): after a mine hit, Undo stands in the toolbar
 //      beside Play again and puts the board back as it was before the dig. A
 //      win offers no Undo.
 //   2. Sphere (index.html): a first visit on a phone starts on Small; a saved
 //      size always wins; desktops and tablets keep Medium.
+//   3. Sphere, web and app page (build/app, so run export-collection.py --app
+//      first): on a 320px phone New sphere stands clear of its neighbors, and
+//      Undo right after it brings the old sphere back.
 // CHROME_PATH picks the browser; HEXSWEEPER_SKIP_BROWSER=1 skips the file
 // where Chrome is not installed. PORT pins the local server (default: any).
 
@@ -281,6 +284,41 @@ try {
   expect(got.size === "medium", `Sphere: a narrow desktop window starts on ${got.size}, want medium`);
   got = await sphereSize({ width: 820, height: 1180, touch: true });
   expect(got.size === "medium", `Sphere: a tablet first visit starts on ${got.size}, want medium`);
+
+  // ---- 3. Sphere: a mistaken Reset on a small phone (issue #67) --------------
+  // The web page, and the sealed app page, which keeps Undo, New sphere and
+  // Flag in one row; both on the narrowest phone, with real taps.
+  const board = `JSON.stringify((() => { const s = HEXSWEEPER_SPHERE_GAME.getState(); return [s.difficulty, s.timeElapsed, s.flagsPlaced, s.cells.map((c) => (c.isMine ? 1 : 0) + (c.revealed ? 2 : 0) + (c.flagged ? 4 : 0)).join("")]; })())`;
+  const box = (id) => evaluate(`(() => { const r = document.getElementById(${JSON.stringify(id)}).getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; })()`);
+  const tap = async (id) => {
+    const { x, y } = await box(id);
+    await send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+    await send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await delay(120);
+  };
+  // Clear space between two buttons, whichever way they are laid out.
+  const apart = (a, b) => Math.max(b.left - a.right, a.left - b.right, b.top - a.bottom, a.top - b.bottom);
+  for (const path of ["/index.html", "/build/app/index.html"]) {
+    await device({ width: 320, height: 568, touch: true });
+    await open(path, "!!window.HEXSWEEPER_SPHERE_GAME && !!document.getElementById('qc-reset')");
+    await evaluate("localStorage.clear(); sessionStorage.clear()");
+    await open(`${path}?fresh=1`, "!!window.HEXSWEEPER_SPHERE_GAME && !!document.getElementById('qc-reset')");
+    await delay(300);
+    const [undo, reset, flag, help] = await Promise.all(["qc-undo", "qc-reset", "qc-flag", "qc-help"].map(box));
+    expect([undo, reset, flag, help].every((b) => b.w >= 48 && b.h >= 48 && b.left >= 0 && b.right <= 320), `${path}: a button is under 48px or off a 320px screen`);
+    expect(apart(undo, reset) >= 16, `${path}: New sphere is ${apart(undo, reset)}px from Undo, want 16 or more`);
+    expect(apart(reset, flag) >= 16, `${path}: New sphere is ${apart(reset, flag)}px from Flag, want 16 or more`);
+    expect(apart(flag, help) >= 16, `${path}: Flag is ${apart(flag, help)}px from Help, want 16 or more`);
+
+    await evaluate(`(() => { const g = HEXSWEEPER_SPHERE_GAME, s = g.getState(); g.digAt(0); g.flagAt(s.cells.findIndex((c) => c.isMine)); g.digAt(s.cells.findIndex((c) => !c.isMine && !c.revealed)); g.pauseTimer(); s.timeElapsed = 42; })()`);
+    const played = await evaluate(board);
+    await tap("qc-reset");
+    expect(await evaluate("!HEXSWEEPER_SPHERE_GAME.getState().cells.some((c) => c.revealed || c.flagged)"), `${path}: New sphere did not deal a blank sphere`);
+    await waitFor(() => evaluate(`document.getElementById("qc-undo").getAttribute("aria-disabled") === "false"`), `${path}: Undo is off after New sphere`).catch((e) => failures.push(e.message));
+    await tap("qc-undo");
+    expect(await evaluate(board) === played, `${path}: Undo did not bring the old sphere back`);
+    expect(await evaluate("!!localStorage.getItem('hexsweeper-sphere-run-v2')"), `${path}: the restored sphere is not saved`);
+  }
 } finally {
   try { socket?.close(); } catch (_) {}
   chrome.kill();
