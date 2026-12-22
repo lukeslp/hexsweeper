@@ -288,7 +288,7 @@ the exact `WWW_SOURCE.txt` commit of this repository and regenerates the
 payload, so a stale `www/` fails the build. `WWW_SOURCE.txt` identifies the
 exact commit used for this snapshot.
 
-The current payload pins `e31f14c`, a bounded maintenance line on the
+The current payload pins `7e96252`, a bounded maintenance line on the
 `c91cd20` snapshot (the October 7, 2026 baseline with the focus fixes, opening
 straight to the board). It adds, and nothing else:
 
@@ -339,11 +339,18 @@ straight to the board). It adds, and nothing else:
 - main's `d2355b1`, ported by hand (`e31f14c`, December 1, 2026): until the
   player picks a theme, the sphere starts on Light or Dark as the system is
   set and switches with it. A stored Light or Dark from before counts as not
-  chosen; any other stored theme is kept. No released or uploaded build
-  carries it yet.
+  chosen; any other stored theme is kept. Android 1.0.20 (45) carries it.
+- three fixes from main, ported together (`7e96252`, December 22, 2026): a clear
+  flags the mines still covered (`9da4971`, issue 50); on Android's light
+  frames a resting finger keeps the numbers and the hold lapses on its own,
+  in the Sphere and the Water Wheel (`8addb93`, issue 53); and Undo brings
+  back the sphere that a reset or a size change replaced, with New sphere
+  standing clear of Undo and Flag in the bar (`e372233`, issue 67). The web's
+  restart counting and minimal controls are left out. No released or uploaded
+  build carries these yet.
 
-`www-fdroid/` pins `703badc`: `8c93811` (the F-Droid change: no photo
-themes, no screenshot) plus the same eight fixes. Its themes have no
+`www-fdroid/` pins `513c423`: `8c93811` (the F-Droid change: no photo
+themes, no screenshot) plus the same fixes. Its themes have no
 photograph, so the Android field change leaves them as they were; it is
 carried so both lines keep one engine.
 
