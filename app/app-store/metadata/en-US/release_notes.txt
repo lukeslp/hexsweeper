@@ -1,1 +1,1 @@
-The app icon is the sphere close-up again: the black sphere with its red tiles.
+More games now lists Bridges, Galaxies and Folding, and shows each game's current icon.

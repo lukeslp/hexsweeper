@@ -443,3 +443,11 @@ final foreground stress evidence remains in `android/AMAZON-RELEASE.md`.
 
 On November 29, 2026 Amazon still served `1.0.14 (39)`. The signed
 `1.0.18 (43)` APK is its next update and needs the Fire-tablet checks first.
+
+## iOS 1.0.10 (82), prepared 2026-12-22
+
+More games gains Bridges, Galaxies and Folding: three rows in `MoreGames.all`, their link schemes under
+`LSApplicationQueriesSchemes`, and their icons. Every icon in the sheet is now the game's current app icon
+(the earlier ones were the colored icons the apps had before 2026-12-09). Each row's line is the game's App
+Store subtitle. The game itself is unchanged.
+The build number is one above the highest App Store Connect held on 2026-12-22.
