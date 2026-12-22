@@ -111,14 +111,16 @@
 
     undo.addEventListener("click", (e) => {
       e.preventDefault();
+      const sphere = typeof game.undoRestoresSphere === "function" && game.undoRestoresSphere();
       const ok = typeof game.undo === "function" && game.undo();
-      announce(ok ? "Move undone" : "Nothing to undo");
+      announce(!ok ? "Nothing to undo" : sphere ? "Last sphere restored" : "Move undone");
       paint();
     });
     reset.addEventListener("click", (e) => {
       e.preventDefault();
       if (typeof game.reset === "function") game.reset();
-      announce("New sphere");
+      const back = typeof game.undoRestoresSphere === "function" && game.undoRestoresSphere();
+      announce(back ? "New sphere. Undo brings the last one back." : "New sphere");
       paint();
     });
     flag.addEventListener("click", (e) => {

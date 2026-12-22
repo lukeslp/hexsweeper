@@ -100,6 +100,10 @@ body.quiet-chrome-ui .hud-help-fixed {
   pointer-events: none;
 }
 .qc-group { display: flex; gap: 6px; pointer-events: auto; }
+/* New sphere sits between the two buttons a player uses all game, so it gets
+   air on both sides (issue #67). On the web controls.js moves it to the top
+   left, out of this group. */
+.qc-group .qc-reset { margin-inline: 12px; }
 .qc-btn {
   appearance: none;
   width: 48px;
