@@ -1,5 +1,11 @@
 # Release
 
+## Menu correction · 2026-12-25
+
+iOS 1.0.11 (84), Android 1.0.24 (49). On iOS, More games opens the existing tray. Android keeps the full games index.
+The picker replaces the web index in the leading slot. The website and
+Bluesky keep separate touch targets at the other end of the menu.
+
 ## Settings links · 2026-12-25
 
 iOS 1.0.11 (83), Android 1.0.23 (48). Open the games index,
