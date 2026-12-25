@@ -2071,6 +2071,12 @@ def export_flat_web(
         markup = markup.replace("</head>", image_meta + "</head>", 1)
     # The app's own icon in the tab, as on every other Hexsweeper board.
     markup = markup.replace("</head>", FLAT_ICONS + "</head>", 1)
+    # The two public flat boards share the full-index footer with Sphere.
+    # Keep the archived skins' standalone menus as exported.
+    markup = markup.replace('>More games</a>', '>All games ↗</a>').replace(
+        'flex:none;gap:0;margin:0;padding:3px 0',
+        'flex:none;column-gap:8px;row-gap:2px;margin:0;padding:3px 0',
+    )
     return minimal_control_frame(markup, label)
 
 
