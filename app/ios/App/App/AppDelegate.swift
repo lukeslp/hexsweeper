@@ -166,18 +166,30 @@ class HexBridgeViewController: CAPBridgeViewController {
             """, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
     }
 
-    /// The page's "All games" link goes to the web index. In the app it becomes "More games",
-    /// which opens a sheet of my other games on the App Store (MoreGamesSheet, below): each
-    /// with its icon, name and subtitle, and Open when it is installed or Get when it is not.
-    /// The same link leads the menu's links.
+    /// Keep the native picker beside the web index, including when offline.
     private func linkOtherGames() {
         guard let content = webView?.configuration.userContentController else { return }
         content.add(MoreGamesRequest { [weak self] in self?.showMoreGames() }, name: "moreGames")
         content.addUserScript(WKUserScript(source: """
             (function () {
+              (function(){
+                const bar = document.querySelector('nav.menu-links');
+                if (!bar || bar.querySelector('.games-home')) return;
+                const style = document.createElement('style');
+                style.textContent = '.menu-links.game-links{display:flex;align-items:center;flex-wrap:wrap;flex:none;gap:0;margin:0;padding:3px 0;border-top:1px solid var(--line,#8886);color:inherit;font-size:14px;line-height:1.25} .menu-links.game-links a{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 4px;margin:0;color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:.15em;touch-action:manipulation} .menu-links.game-links .games-home{margin-right:auto;padding-left:0} .menu-links.game-links svg{display:block;width:21px;height:21px;pointer-events:none} .menu-links.game-links a:focus-visible{outline:2px solid currentColor;outline-offset:-3px} .menu-links.game-links a:active{opacity:.65}  .menu-links.game-links .credits{width:100%;display:flex;gap:16px} .menu-links.game-links .credits a{font-size:13px;font-weight:500}';
+                document.head.append(style);
+                const extra = document.createElement('span');
+                extra.className = 'credits';
+                bar.querySelectorAll('a').forEach(a => {
+                  if (a.hostname !== 'lukesteuber.com') extra.append(a);
+                });
+                bar.classList.add('game-links');
+                bar.innerHTML = '<a class="games-home" href="https://lukesteuber.com/games/">More games</a><a aria-label="lukesteuber.com" href="https://lukesteuber.com/"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.3" ry="10"/><path d="M2 12h20"/></svg></a><a aria-label="Bluesky, @coolhand.bsky.social" href="https://bsky.app/profile/coolhand.bsky.social"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 11C10.9 8.8 7.9 4.9 5.1 3.1 2.5 1.4 1 2.4 1 4.6c0 1 .4 5.1.7 6.2.7 2.4 3.2 3 5.5 2.7-4.1.6-5.1 2.7-2.8 5.4 4.5 5.3 6.5-.2 7.6-3.1 1.1 2.9 3.1 8.4 7.6 3.1 2.3-2.7 1.3-4.8-2.8-5.4 2.3.3 4.8-.3 5.5-2.7.3-1.1.7-5.2.7-6.2 0-2.2-1.5-3.2-4.1-1.5C16.1 4.9 13.1 8.8 12 11Z"/></svg></a>';
+                bar.append(extra);
+              })();
               function link() {
                 var a = document.createElement('a');
-                a.href = '#more-games'; a.textContent = 'More games';
+                a.href = '#more-games'; a.textContent = 'Apps';
                 a.setAttribute('role', 'button'); a.setAttribute('aria-haspopup', 'dialog');
                 a.addEventListener('click', function (e) {
                   e.preventDefault();
@@ -185,13 +197,8 @@ class HexBridgeViewController: CAPBridgeViewController {
                 });
                 return a;
               }
-              document.querySelectorAll('.sheet-foot a').forEach(function (a) {
-                if (a.textContent.trim() === 'All games') a.replaceWith(link());
-              });
-              document.querySelectorAll('nav.menu-links').forEach(function (nav) {
-                var sep = document.createElement('span');
-                sep.className = 'menu-links-sep'; sep.setAttribute('aria-hidden', 'true'); sep.textContent = '\u{00B7}';
-                nav.prepend(link(), sep);
+              document.querySelectorAll('.game-links .games-home').forEach(function (home) {
+                home.after(link());
               });
             })();
             """, injectionTime: .atDocumentEnd, forMainFrameOnly: true))

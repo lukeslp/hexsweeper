@@ -1,5 +1,11 @@
 # Release
 
+## Settings links · 2026-12-25
+
+iOS 1.0.11 (83), Android 1.0.23 (48). Open the games index,
+lukesteuber.com or Bluesky from the game menu. Apps keeps the native game
+picker available on iOS.
+
 ## Identity
 
 | Thing | Value |

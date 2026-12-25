@@ -1863,10 +1863,8 @@ INFINITE_SHEET = f"""<!-- Help and settings: one sheet, the same component as Sp
     </section>
     </div>
     <button type="button" class="help-done" id="help-done">{ICON_CHECK}<span>Done</span></button>
-    <nav class="menu-links" aria-label="Elsewhere">
-      <a href="https://lukesteuber.com" rel="noopener noreferrer">lukesteuber.com</a>
-      <span class="menu-links-sep" aria-hidden="true">·</span>
-      <a href="https://datapoems.io" rel="noopener noreferrer">datapoems.io</a>
+    <nav class="menu-links game-links" aria-label="Elsewhere">
+      <a class="games-home" href="https://lukesteuber.com/games/">More games</a><a aria-label="lukesteuber.com" href="https://lukesteuber.com/"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.3" ry="10"/><path d="M2 12h20"/></svg></a><a aria-label="Bluesky, @coolhand.bsky.social" href="https://bsky.app/profile/coolhand.bsky.social"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 11C10.9 8.8 7.9 4.9 5.1 3.1 2.5 1.4 1 2.4 1 4.6c0 1 .4 5.1.7 6.2.7 2.4 3.2 3 5.5 2.7-4.1.6-5.1 2.7-2.8 5.4 4.5 5.3 6.5-.2 7.6-3.1 1.1 2.9 3.1 8.4 7.6 3.1 2.3-2.7 1.3-4.8-2.8-5.4 2.3.3 4.8-.3 5.5-2.7.3-1.1.7-5.2.7-6.2 0-2.2-1.5-3.2-4.1-1.5C16.1 4.9 13.1 8.8 12 11Z"/></svg></a><span class="credits"><a href="https://datapoems.io" rel="noopener noreferrer">datapoems.io</a></span>
     </nav>
   </div>
 </div>
