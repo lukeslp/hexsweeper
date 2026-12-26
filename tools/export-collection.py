@@ -2016,7 +2016,15 @@ def write_app_build() -> list[Path]:
 
     sphere_exp = next(e for e in EXPERIMENTS if e["id"] == "sphere")
     sphere = APP_BUILD / "index.html"
-    sphere.write_text(export_sphere_app(sphere_exp), encoding="utf-8")
+    menu = ('<link rel="stylesheet" href="./menu.css">'
+            '<script defer src="./menu.js" data-platform="app"></script>')
+    page = export_sphere_app(sphere_exp)
+    assert page.count("</body>") == 1
+    sphere.write_text(page.replace("</body>", menu + "</body>", 1), encoding="utf-8")
+    for name in ("menu.js", "menu.css", "atkinson-400.woff2", "atkinson-700.woff2", "OFL.txt"):
+        dest = APP_BUILD / name
+        shutil.copyfile(ROOT / "menu-ui" / name, dest)
+        written.append(dest)
     written.append(sphere)
 
     # Hidden second sphere: hold the mine count on index.html to reach it.
