@@ -3062,6 +3062,9 @@ window.HEXSWEEPER_WHEEL_HREF = "https://dr.eamer.dev/games/hexsweeper/wheel/";
     opts = opts || {};
     const variant =
       opts.variant && typeof opts.variant === "object" ? opts.variant : null;
+    // Plain Sphere deals only boards that need no guess (see placeMines).
+    const noGuessDeal = !variant && opts.noGuess !== false;
+    const NO_GUESS_MAX_DEALS = 60;
     if (variant) {
       const storageKeyValid =
         typeof opts.storageKey === "string" &&
@@ -4912,7 +4915,8 @@ window.HEXSWEEPER_WHEEL_HREF = "https://dr.eamer.dev/games/hexsweeper/wheel/";
       return Math.max(1, Math.round(tileCount * cfg.minePct));
     }
 
-    function placeMines(safeIdx) {
+    /** One random deal: mines anywhere but the first dig and the faces around it. */
+    function dealMines(safeIdx) {
       const forbidden = new Set([safeIdx]);
       for (const n of state.tiles[safeIdx].neighborIndices) forbidden.add(n);
       const candidates = [];
@@ -4926,6 +4930,135 @@ window.HEXSWEEPER_WHEEL_HREF = "https://dr.eamer.dev/games/hexsweeper/wheel/";
       }
       state.mineCount = count;
       computeAllCounts();
+    }
+
+    /**
+     * The first dig decides the board. A plain random deal leaves about one
+     * Medium sphere in seven with a spot where no number settles the next
+     * face, most often straight after the opening (issue #84). So deal again
+     * until the board can be cleared from this dig by the numbers alone.
+     * Variants keep the plain deal: linked faces and a moving hazard change
+     * what a number proves. A deal passes about four times in five and a
+     * check takes well under a millisecond, so the cap is never met in
+     * practice; if it were, the last deal stands.
+     */
+    function placeMines(safeIdx) {
+      dealMines(safeIdx);
+      if (!noGuessDeal) return;
+      for (let deal = 1; deal < NO_GUESS_MAX_DEALS; deal++) {
+        if (clearsWithoutGuess(state.tiles, state.cells, safeIdx, state.mineCount)) return;
+        for (const c of state.cells) c.isMine = false;
+        dealMines(safeIdx);
+      }
+    }
+
+    /**
+     * Can this deal be cleared from `firstIdx` with no guess? Plays the board
+     * the way a careful player would, with two rules only:
+     *   one number: its mines are all found, so the rest of its covered
+     *     faces are safe; or every covered face it has left is a mine;
+     *   two numbers that share covered faces: when one needs as many more
+     *     mines than the other as it has covered faces of its own, those are
+     *     all mines and the other's own covered faces are all safe.
+     * The count of mines left is never used, so a board that passes needs no
+     * arithmetic at the end. It looks under a face only after proving it
+     * safe; were that proof ever wrong, the deal is turned down.
+     */
+    function clearsWithoutGuess(tiles, cells, firstIdx, mineCount) {
+      const n = cells.length;
+      // 0 = covered, nothing known · 1 = open · 2 = proved a mine
+      const known = new Uint8Array(n);
+      const queued = new Uint8Array(n);
+      const queue = [];
+      let opened = 0;
+      let sound = true;
+      const push = (i) => {
+        if (!queued[i]) {
+          queued[i] = 1;
+          queue.push(i);
+        }
+      };
+      // A face changed: the open numbers around it have something new to say.
+      const touch = (i) => {
+        for (const j of tiles[i].neighborIndices) if (known[j] === 1) push(j);
+      };
+      const open = (start) => {
+        const stack = [start];
+        while (stack.length) {
+          const i = stack.pop();
+          if (known[i]) continue;
+          if (cells[i].isMine) {
+            sound = false;
+            return;
+          }
+          known[i] = 1;
+          opened++;
+          push(i);
+          touch(i);
+          if (cells[i].neighborMines === 0) {
+            for (const j of tiles[i].neighborIndices) if (!known[j]) stack.push(j);
+          }
+        }
+      };
+      const mark = (i) => {
+        if (!known[i]) {
+          known[i] = 2;
+          touch(i);
+        }
+      };
+      // What an open number still says: `need` mines among the faces in `covered`.
+      const clue = (i) => {
+        let need = cells[i].neighborMines;
+        const covered = [];
+        for (const j of tiles[i].neighborIndices) {
+          if (known[j] === 2) need--;
+          else if (!known[j]) covered.push(j);
+        }
+        return { need, covered };
+      };
+
+      open(firstIdx);
+      const safeTotal = n - mineCount;
+      for (let head = 0; sound && head < queue.length && opened < safeTotal; head++) {
+        const a = queue[head];
+        queued[a] = 0;
+        const A = clue(a);
+        if (!A.covered.length) continue;
+        if (A.need === 0) {
+          for (const v of A.covered) open(v);
+          continue;
+        }
+        if (A.need === A.covered.length) {
+          for (const v of A.covered) mark(v);
+          continue;
+        }
+        const seen = new Set([a]);
+        pairs: for (const v of A.covered) {
+          for (const b of tiles[v].neighborIndices) {
+            if (known[b] !== 1 || seen.has(b)) continue;
+            seen.add(b);
+            const B = clue(b);
+            const onlyA = A.covered.filter((x) => !B.covered.includes(x));
+            const onlyB = B.covered.filter((x) => !A.covered.includes(x));
+            let mines = null;
+            let safe = null;
+            if (A.need - B.need === onlyA.length) {
+              mines = onlyA;
+              safe = onlyB;
+            } else if (B.need - A.need === onlyB.length) {
+              mines = onlyB;
+              safe = onlyA;
+            }
+            if (mines && (mines.length || safe.length)) {
+              for (const x of mines) mark(x);
+              for (const x of safe) open(x);
+              push(a);
+              break pairs;
+            }
+          }
+        }
+      }
+      return sound && opened === safeTotal;
     }
 
     function shuffle(arr) {
