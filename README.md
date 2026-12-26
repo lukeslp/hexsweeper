@@ -66,7 +66,9 @@ Chrome, and the last two need Playwright, found through `HEX_PLAYWRIGHT_MODULE`.
 They are not in CI. The route probes map the production favicon paths to
 local files. The dialog probe checks the web Help sheet, including its
 history image and eight themes; the native session probe checks the offline
-export, which has no history image and omits the globe textures.
+export in `build/app/`. Run `python3 tools/export-collection.py --app` first.
+This export bundles the history image and omits the globe textures. The
+F-Droid payload has its own asset checks.
 
 The Android drag timing probe uses an installed `playwright-core` module and
 its Chromium executable by default. Override either path without editing the
@@ -413,8 +415,7 @@ The native shell can opt into bounded Help restoration after a WebView
 recreation through `window.__restoreNativeUiSession(savedBundleExists)`.
 It retains Help/tab/scroll/DOM focus metadata separately from the engine's
 existing autosave; fresh native cold starts clear the old UI snapshot.
-[The protocol and its limits](docs/native-ui-session-20261105.md) include
-real-export quiet reload checks in `tools/test-native-ui-session.mjs`.
+Run `node tools/test-native-ui-session.mjs` to check how Help behaves after a reload.
 
 The launcher is three hexes (**Infinite**, **Classic**, and **Sphere**) with an
 empty seat in the middle. Tapping a mode opens that game at once with its

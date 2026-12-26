@@ -51,3 +51,8 @@ build/
 # screenshots and the game payload). app/.gitignore decides what to skip there.
 !app/**/*.png
 !app/**/*.jpg
+
+# Local working files
+/AGENTS.md
+/app/AGENTS.md
+/docs/native-ui-session-*.md

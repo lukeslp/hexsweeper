@@ -49,19 +49,13 @@ when browser storage is blocked, but it has no tutorial: its Play tab is one
 line plus Tap / Hold / Drag. Web and native use the same
 Play, Themes, Board, Settings sheet; a Keys tab appears for keyboard users.
 
-## Flip cover testing, November 4, 2026
+## Cover displays
 
-The local Android 1.0.9 (34) candidate retains the safe native cover viewport,
-dialog focus fixes and bounded Help restoration after native WebView recreation.
-It passed native saved-state restart and Wheel → Sphere re-entry checks. See the
-[initial viewport evidence](docs/flip-cover-20261104.md) and
-[quiet-focus follow-up](docs/flip-cover-quiet-checks-20261104.md), then the
-[current native restoration receipt](docs/native-ui-restoration-20261105.md).
-Later quiet return: build34 Help Keys retained on inner resume, and the owner
-confirmed the apps work. The final refold/no-touch-Escape pair is not independently
-completed; TalkBack remains skipped/off. The native restoration receipt records
-these separate scopes.
-This candidate has not been publicly released.
+The native shell keeps the board clear of the camera strip and restores
+Help after Android recreates the WebView. See the [viewport notes](docs/flip-cover-20261104.md),
+[keyboard checks](docs/flip-cover-quiet-checks-20261104.md) and
+[restoration tests](docs/native-ui-restoration-20261105.md).
+
 
 ## Android 1.0.10 (35) candidate, November 12, 2026
 

@@ -109,8 +109,10 @@ try {
     assert.equal((await snapshot(page)).open, true);
     await reload(page, true);
     assert.equal(await isOpen(page), true);
-    assert.equal(await page.locator("#tutorial-overlay, #history-lightbox, #help-tutorial-btn").count(), 0,
-      "maintenance-only tutorial/history must not be reintroduced to current main");
+    assert.equal(await page.locator("#tutorial-overlay, #help-tutorial-btn").count(), 0);
+    assert.equal(await page.locator("#history-lightbox").count(), 1);
+    assert.equal(await page.locator("#history-lightbox").evaluate(node => node.hidden), true,
+      "reopening Help must leave the bundled history image closed");
     assert.equal(await page.evaluate(() => HEXSWEEPER_SPHERE_GAME.getState().isFirstClick), true);
 
     // Fresh cold native bootstrap clears old UI state rather than reopening it.
@@ -131,7 +133,7 @@ try {
   const welcomeBefore = await firstPage.evaluate(() => localStorage.getItem("hexsweeper-sphere-welcome-v1"));
   await boot(firstPage, false);
   assert.equal(await isOpen(firstPage), false, "fresh native main entry must stay on the board");
-  assert.equal(await firstPage.locator("#tutorial-overlay, #history-lightbox").count(), 0);
+  assert.equal(await firstPage.locator("#tutorial-overlay, #history-lightbox:not([hidden])").count(), 0);
   assert.equal(await firstPage.locator("#quiet-chrome").evaluate(node => node.inert), false);
   assert.equal(await firstPage.evaluate(() => localStorage.getItem("hexsweeper-sphere-welcome-v1")), welcomeBefore,
     "UI bootstrap must not change current main's existing welcome marker");
