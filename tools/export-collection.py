@@ -1288,6 +1288,10 @@ def export_sphere(exp: dict, *, web_controls: bool = True) -> str:
     boot_fn = exp.get("boot") or "initDevChrome"
 
     markup = strip_site_move((source_dir / "index.html").read_text(encoding="utf-8"))
+    # Keep the standalone collection and app sources independent of the web bundle.
+    if source_name == "sphere":
+        markup = re.sub(r"<!-- shared-menu:start -->.*?<!-- shared-menu:end -->\n", "", markup, flags=re.S)
+        markup = markup.replace('>More games</a>', '>All games ↗</a>')
     # The shared web frame belongs to the canonical Sphere only. Preserve
     # other experiments and the sealed native payload byte for byte.
     frame = web_controls and source_name == "sphere" and exp["id"] == "sphere"
@@ -2077,7 +2081,7 @@ def export_flat_web(
         'flex:none;gap:0;margin:0;padding:3px 0',
         'flex:none;column-gap:8px;row-gap:2px;margin:0;padding:3px 0',
     )
-    return minimal_control_frame(markup, label)
+    return with_web_menu(minimal_control_frame(markup, label))
 
 
 FLAT_ICONS = (
@@ -2241,6 +2245,14 @@ WEB_ROOT_HEAD = f"""<link rel="canonical" href="{CANONICAL_BASE}/">
 </script>
 """
 
+def with_web_menu(markup: str) -> str:
+    """The three public boards keep their existing credits and tabs."""
+    tags = ('<link rel="stylesheet" href="./menu-ui/menu.css">'
+            '<script defer src="./menu-ui/menu.js" data-platform="web"></script>')
+    assert markup.count("</body>") == 1
+    return markup.replace(">All games ↗</a>", ">More games</a>").replace("</body>", tags + "\n</body>")
+
+
 def export_sphere_web() -> str:
     """The public landing: Sphere itself, sealed like the collection pen but
     with web routing — canonical root URL, the home social card, external
@@ -2308,7 +2320,7 @@ def export_sphere_web() -> str:
     markup = markup.replace('href="https://dr.eamer.dev/games/hexsweeper/launcher.html"', 'href="launcher.html"')
     markup = markup.replace('href="https://dr.eamer.dev/games/hexsweeper/infinite.html"', 'href="infinite.html"')
     markup = markup.replace('href="https://dr.eamer.dev/games/hexsweeper/bounded.html"', 'href="bounded.html"')
-    return markup
+    return with_web_menu(markup)
 
 
 def render_launcher(
