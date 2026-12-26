@@ -1,5 +1,14 @@
 # Release
 
+## Shared menus · 2026-12-25
+
+iOS 1.0.11 (85), Android 1.0.25 (50). The menus use bundled Atkinson
+Hyperlegible. More games opens the native picker on iOS and the games
+index in the browser on Android. Check both Settings and Help in each
+available theme. Check the website and Bluesky links separately.
+
+This menu-only snapshot uses the shipped Sphere source at 7e96252. It keeps the native tutorial, photo policy and Water Wheel unchanged. The public web exporter has a separate baseline. See WWW_SOURCE.txt for the reproducible menu export.
+
 ## Menu correction · 2026-12-25
 
 iOS 1.0.11 (84), Android 1.0.24 (49). On iOS, More games opens the existing tray. Android keeps the full games index.
