@@ -194,15 +194,16 @@ const PAGE_PROBE = String.raw`(() => {
     return hold ? hold.ms : null;
   };
   probe.screen = () => { const s = st(); return { cx: s.centerX, cy: s.centerY, R: s.scale }; };
-  // A board in mid-game, where the engine offers the moves: an opening, then
-  // a spread of digs and flags, so the front of the sphere carries counts
-  // and depth. The Water Wheel offers none; the test taps its first dig.
   probe.setSize = (size) => {
     if (size && st().difficulty !== size) game.setSize(size);
     st().ambientSpin = false;
     return st().cells.length;
   };
-  probe.deal = () => {
+  // Both boards need a spread of open faces for the label and relief checks.
+  // Only Sphere gets flags. Water Wheel washes submerged flags away after
+  // 700 ms, even with no finger down, so a drag can change the count during
+  // the next hold. Keep the real water simulation and the strict board check.
+  probe.deal = (placeFlags) => {
     const s = st();
     if (typeof game.digAt !== "function") return false;
     game.digAt(0);
@@ -210,7 +211,7 @@ const PAGE_PROBE = String.raw`(() => {
     for (let k = 0; k < s.cells.length; k += 2) {
       const c = s.cells[k];
       if (c.revealed || c.flagged) continue;
-      if (c.isMine) { if (flagged < s.mineCount * 0.5) { game.flagAt(k); flagged++; } }
+      if (c.isMine) { if (placeFlags && flagged < s.mineCount * 0.5) { game.flagAt(k); flagged++; } }
       else if (dug < s.cells.length * 0.3) { game.digAt(k); dug++; }
     }
     return true;
@@ -318,13 +319,14 @@ try {
   assertAndroid(await evaluate("/Android/i.test(navigator.userAgent)"));
 
   // Sphere's Medium is 1,002 faces (the report's board); the Wheel's Hard is.
-  const size = pagePath.startsWith("wheel/") ? "hard" : "medium";
+  const wheel = pagePath.startsWith("wheel/");
+  const size = wheel ? "hard" : "medium";
   // The clock runs from here on; a frozen one swallows the Wheel's first tap.
   await evaluate(`__light.step = ${FAST_MS}; void 0`);
   const faces = await evaluate(`__light.setSize(${JSON.stringify(size)})`);
   if (faces < 642) throw new Error(`the board has ${faces} faces; light frames need 642 or more`);
   await delay(300);
-  let dealt = (await evaluate("__light.deal()")) ? await evaluate("__light.board()") : null;
+  let dealt = (await evaluate(`__light.deal(${!wheel})`)) ? await evaluate("__light.board()") : null;
   // A real tap for the first dig. A loaded machine can stretch a tap into a
   // hold, which flags the face instead, so try the faces beside it too.
   for (let attempt = 0; !(dealt && dealt.open > 0) && attempt < 6; attempt++) {
@@ -354,7 +356,6 @@ try {
   if (!front || front.picked !== front.index) throw new Error("could not turn an open face to the front");
   await twoFrames();
   const sc = await evaluate("__light.screen()");
-  const centre = [sc.cx, sc.cy];
   // Where a travelling finger is at step i: round an ellipse about the
   // centre, at least 0.08 sphere radii a step (about 10 px on the Wheel), so
   // every move is past the engine's 6 px drag threshold.
@@ -430,9 +431,11 @@ try {
   // hold-to-flag time without moving, then lifts: on an open face neither
   // the hold nor the tap acts.
   const before = await evaluate("__light.board()");
-  await evaluate("__light.faceOpenFront()");
+  const restTarget = await evaluate("__light.faceOpenFront()");
+  if (!restTarget || restTarget.picked !== restTarget.index) throw new Error("resting touch needs an open face at the centre");
+  const restScreen = await evaluate("__light.screen()");
   const restFrom = await mark();
-  await touch("touchStart", [centre]);
+  await touch("touchStart", [[restScreen.cx, restScreen.cy]]);
   await delay(600);
   const resting = await frames(restFrom, 4, "resting finger");
   await touch("touchEnd", []);
