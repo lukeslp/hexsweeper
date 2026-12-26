@@ -1,0 +1,4 @@
+Three fixes from player reports:
+- Clearing the sphere now flags any mines you hadn't marked, so a finished sphere looks finished.
+- The numbers stay visible while a finger rests on the screen.
+- Undo brings back the sphere you were playing if you start a new one or change its size by accident.
