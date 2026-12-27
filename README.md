@@ -10,7 +10,7 @@ live inside each game.
 
 Native builds: [App Store](https://apps.apple.com/us/app/hexsweeper-3d/id6768871973),
 [Android download](https://dr.eamer.dev/downloads/apps/hexsweeper/),
-[project F-Droid repository](https://dr.eamer.dev/downloads/fdroid/), and
+[F-Droid](https://f-droid.org/packages/app.hexodus.ios/), and
 [Pebble Appstore](https://apps.repebble.com/94e4d9abfb8e44488f419862).
 The Pebble watch source is on the `pebble/all-watches` branch.
 
