@@ -1,5 +1,14 @@
 # Release
 
+## No-guess Sphere · 2026-12-27
+
+Android 1.0.26 (51), for the direct download. Sphere deals only boards that can
+be cleared by the numbers alone (issue #84, PR #85). The payload source is
+`81eb649`: the 1.0.25 source `0c9bf4c` plus that one engine change. Classic,
+Infinite and the Water Wheel still deal at random. The iPhone app and the F-Droid
+build (`www-fdroid/`) do not have it yet. Not published; waits for the owner's
+phone test.
+
 ## Shared menus · 2026-12-25
 
 iOS 1.0.11 (85), Android 1.0.25 (50). The menus use bundled Atkinson

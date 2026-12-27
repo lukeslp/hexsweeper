@@ -282,7 +282,8 @@ the exact `WWW_SOURCE.txt` commit of this repository and regenerates the
 payload, so a stale `www/` fails the build. `WWW_SOURCE.txt` identifies the
 exact commit used for this snapshot.
 
-The current payload pins `7e96252`, a bounded maintenance line on the
+The current payload pins `81eb649`: `7e96252`, the shared menus of December 25
+(`0c9bf4c`) and the no-guess deal of issue 84. `7e96252` is a bounded maintenance line on the
 `c91cd20` snapshot (the October 7, 2026 baseline with the focus fixes, opening
 straight to the board). It adds, and nothing else:
 
