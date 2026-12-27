@@ -1,0 +1,1 @@
+Sphere boards no longer need a guess. Every new sphere can be cleared from your first dig by reading the numbers.
