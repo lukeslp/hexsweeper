@@ -1735,7 +1735,7 @@ body.help-open { overflow: hidden; }
   <canvas id="gameCanvas" aria-label="Hex sphere minesweeper board"></canvas>
 </div>
 
-<div class="sr-only" aria-live="polite">
+<div class="sr-only" aria-live="off">
   <span><span class="stat-item" id="stats-mines">00</span> left</span>
   <span><span class="stat-item" id="stats-time">000</span>s</span>
 </div>
@@ -3686,6 +3686,16 @@ window.HEXSWEEPER_WHEEL_HREF = "wheel/";
       state.isGameOver = false;
       state.won = false;
       state.detonatorIdx = -1;
+      // The opening dig is what dealt the mines. Taking it back leaves the
+      // board as it stood before that dig: nothing dealt, clock stopped.
+      if (state.isFirstClick) {
+        for (const c of state.cells) {
+          c.isMine = false;
+          c.neighborMines = 0;
+        }
+        state.mineCount = mineTargetForDifficulty(state.cells.length);
+        stopTimer();
+      }
       if (variant) {
         runId = startsContinuation ? createRunId() : snap.runId || runId;
         completionEmitted = startsContinuation
@@ -3697,6 +3707,9 @@ window.HEXSWEEPER_WHEEL_HREF = "wheel/";
       if (!state.isFirstClick) startTimer();
       updateUI();
       draw();
+      // A board that is fresh again has nothing to save, and a save is only
+      // ever dropped on purpose: drop the one the undone dig wrote.
+      if (boardIsFresh()) clearPersist();
       persistNow();
       return true;
     }
@@ -5407,9 +5420,17 @@ window.HEXSWEEPER_WHEEL_HREF = "wheel/";
         return false;
       }
 
-      const mineList = Array.isArray(data.mines) ? data.mines : [];
       const revealedList = Array.isArray(data.revealed) ? data.revealed : [];
       const flaggedList = Array.isArray(data.flagged) ? data.flagged : [];
+      // Undo of the opening used to save a dealt board with nothing open.
+      // Such a save loads as the undealt board it should have been.
+      const undoneOpening =
+        !variant && !data.first && !data.over && revealedList.length === 0;
+      if (undoneOpening) {
+        data = Object.assign({}, data, { first: true, mines: [], time: 0 });
+        delete data.mineCount;
+      }
+      const mineList = Array.isArray(data.mines) ? data.mines : [];
 
       // Started game with no mines recorded = corrupt save (post-first-dig always has mines).
       if (!data.first && mineList.length === 0 && !data.over) {
@@ -5995,12 +6016,17 @@ window.HEXSWEEPER_WHEEL_HREF = "wheel/";
       if (!cell || cell.revealed || cell.flagged || state.isGameOver) return false;
       if (!variantAdmitsReveal(idx, "direct")) return false;
       const isFirstResolvedDig = state.isFirstClick;
+      // The opening's undo step is taken before the deal, so Undo hands back
+      // an undealt board and the next dig is a safe opening again. A step
+      // taken after the deal was a covered board that could detonate. The
+      // variants set themselves up on this dig and keep the step after it.
+      if (isFirstResolvedDig && !variant) captureUndo();
       if (isFirstResolvedDig) {
         placeMines(idx);
         state.isFirstClick = false;
         startTimer();
       }
-      captureUndo();
+      if (!isFirstResolvedDig || variant) captureUndo();
       cell.revealed = true;
       scheduleRevealVisual(idx, 0);
       if (cell.isMine) {

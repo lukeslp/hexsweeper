@@ -396,5 +396,60 @@ test("a preview board (?deal=1) is not written over the player's save", () => {
   assert.strictEqual(game.localStorage.getItem(RUN_KEY), null);
 });
 
+const mineFaces = (state) =>
+  state.cells.map((c, i) => (c.isMine ? i : -1)).filter((i) => i >= 0);
+
+test("Undo of the opening takes the deal back: the next dig is a safe opening", () => {
+  const game = createGame({ seed: 11 });
+  const { api, state } = game;
+  api.digAt(4);
+  game.seconds(5);
+  const dealt = mineFaces(state);
+  assert.ok(dealt.length > 0, "the opening dealt no mines");
+  assert.strictEqual(api.undo(), true);
+  assert.strictEqual(state.cells.some((c) => c.revealed), false, "Undo left a face open");
+  assert.strictEqual(state.isFirstClick, true, "the board still counts as dealt");
+  assert.strictEqual(mineFaces(state).length, 0, "mines are still down under a covered board");
+  assert.strictEqual(game.clocks(), 0, "the clock runs on a board with no dig");
+  assert.strictEqual(state.timeElapsed, 0);
+  assert.strictEqual(game.localStorage.getItem(RUN_KEY), null, "the undone deal is still saved");
+  // Every face that was a mine in the undone deal is now a safe first dig.
+  for (const face of dealt.slice(0, 6)) {
+    api.digAt(face);
+    assert.strictEqual(state.isGameOver, false, `face ${face}, a mine in the undone deal, detonated`);
+    assert.strictEqual(state.cells[face].neighborMines, 0, `face ${face} was not an opening`);
+    api.undo();
+  }
+});
+
+test("flags placed before the opening survive its Undo, on an undealt board", () => {
+  const game = createGame({ seed: 11 });
+  const { api, state } = game;
+  api.flagAt(9);
+  api.digAt(4);
+  api.undo();
+  assert.strictEqual(state.cells[9].flagged, true);
+  assert.strictEqual(state.isFirstClick, true);
+  assert.strictEqual(mineFaces(state).length, 0);
+  const save = game.saved();
+  assert.strictEqual(save.first, true);
+  assert.deepStrictEqual(save.mines, []);
+  assert.deepStrictEqual(save.flagged, [9]);
+});
+
+test("a save of a dealt board with nothing open loads as an undealt board", () => {
+  // What Undo of the opening used to write.
+  const source = createGame({ seed: 11 });
+  source.api.digAt(4);
+  const stale = { ...source.saved(), revealed: [] };
+  assert.ok(stale.mines.length > 0 && stale.first === false);
+  const { api, state } = createGame({ stored: { [RUN_KEY]: JSON.stringify(stale) } });
+  assert.strictEqual(state.isFirstClick, true);
+  assert.strictEqual(mineFaces(state).length, 0);
+  api.digAt(stale.mines[0]);
+  assert.strictEqual(state.isGameOver, false, "the first dig after loading detonated");
+  assert.strictEqual(state.cells[stale.mines[0]].neighborMines, 0);
+});
+
 console.log(failures ? `\n${failures} failed` : "\nAll passed");
 process.exit(failures ? 1 : 0);

@@ -32,6 +32,17 @@ jobs:
       - name: A cleared sphere reads as cleared
         run: node sphere/test-cleared-sphere.js
 
+      - name: Undo restores a replaced sphere and takes the opening's deal back
+        run: |
+          node sphere/test-undo-reset.js
+          node wheel/test-undo-reset.js
+
+      - name: A save during a flood keeps the cells it chose
+        run: node tools/test-flood-save.js
+
+      - name: The clock is not a live region
+        run: node tools/test-clock-live-region.js
+
       - name: Reflection renderer frame loop
         run: node sphere/test-mirror-loop.js
 
