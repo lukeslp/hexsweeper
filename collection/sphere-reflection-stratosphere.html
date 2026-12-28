@@ -2516,7 +2516,7 @@ body.help-open { overflow: hidden; }
 </div>
 <button type="button" id="open-menu-a11y" class="sr-only" aria-controls="hex-bloom-stage">Open game menu</button>
 
-<div class="sr-only" aria-live="polite">
+<div class="sr-only" aria-live="off">
   <span><span class="stat-item" id="stats-mines">00</span> left</span>
   <span><span class="stat-item" id="stats-time">000</span>s</span>
 </div>
@@ -3841,10 +3841,23 @@ window.HEXSWEEPER_REFLECTION_MATERIAL = "stratosphere";
       state.isGameOver = false;
       state.won = false;
       state.detonatorIdx = -1;
+      // The opening dig is what dealt the mines. Taking it back leaves the
+      // board as it stood before that dig: nothing dealt, clock stopped.
+      if (state.isFirstClick) {
+        for (const c of state.cells) {
+          c.isMine = false;
+          c.neighborMines = 0;
+        }
+        state.mineCount = mineTargetForDifficulty(state.cells.length);
+        stopTimer();
+      }
       hideBanner();
       if (!state.isFirstClick) startTimer();
       updateUI();
       draw();
+      // A board that is fresh again has nothing to save, and a save is only
+      // ever dropped on purpose: drop the one the undone dig wrote.
+      if (boardIsFresh()) clearPersist();
       persistNow();
       return true;
     }
@@ -5423,12 +5436,14 @@ window.HEXSWEEPER_REFLECTION_MATERIAL = "stratosphere";
     function reveal(idx) {
       const cell = state.cells[idx];
       if (!cell || cell.revealed || cell.flagged || state.isGameOver) return;
+      // The undo step is taken before the deal, so Undo of the opening hands
+      // back an undealt board and the next dig is a safe opening again.
+      captureUndo();
       if (state.isFirstClick) {
         placeMines(idx);
         state.isFirstClick = false;
         startTimer();
       }
-      captureUndo();
       cell.revealed = true;
       scheduleRevealVisual(idx, 0);
       if (cell.isMine) {

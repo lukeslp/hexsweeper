@@ -2931,7 +2931,7 @@ button, a, input[type="range"] { touch-action: manipulation; }
 </div>
 
 <!-- Live stats for sphere.js (engine + SR); visible copies paint inside settings. -->
-<div class="sr-only" aria-live="polite">
+<div class="sr-only" aria-live="off">
   <span id="stats-mines">00</span> left
   <span id="stats-time">000s</span>
 </div>
@@ -4187,10 +4187,23 @@ window.HEXSWEEPER_SPHERE_DOCK_MODE = "equator";
       state.isGameOver = false;
       state.won = false;
       state.detonatorIdx = -1;
+      // The opening dig is what dealt the mines. Taking it back leaves the
+      // board as it stood before that dig: nothing dealt, clock stopped.
+      if (state.isFirstClick) {
+        for (const c of state.cells) {
+          c.isMine = false;
+          c.neighborMines = 0;
+        }
+        state.mineCount = mineTargetForDifficulty(state.cells.length);
+        stopTimer();
+      }
       hideBanner();
       if (!state.isFirstClick) startTimer();
       updateUI();
       draw();
+      // A board that is fresh again has nothing to save, and a save is only
+      // ever dropped on purpose: drop the one the undone dig wrote.
+      if (boardIsFresh()) clearPersist();
       persistNow();
       return true;
     }
@@ -5939,12 +5952,14 @@ window.HEXSWEEPER_SPHERE_DOCK_MODE = "equator";
     function reveal(idx) {
       const cell = state.cells[idx];
       if (!cell || cell.revealed || cell.flagged || state.isGameOver) return;
+      // The undo step is taken before the deal, so Undo of the opening hands
+      // back an undealt board and the next dig is a safe opening again.
+      captureUndo();
       if (state.isFirstClick) {
         placeMines(idx);
         state.isFirstClick = false;
         startTimer();
       }
-      captureUndo();
       cell.revealed = true;
       scheduleRevealVisual(idx, 0);
       if (cell.isMine) {

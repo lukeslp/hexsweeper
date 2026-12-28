@@ -1010,10 +1010,23 @@
       state.isGameOver = false;
       state.won = false;
       state.detonatorIdx = -1;
+      // The opening dig is what dealt the mines. Taking it back leaves the
+      // board as it stood before that dig: nothing dealt, clock stopped.
+      if (state.isFirstClick) {
+        for (const c of state.cells) {
+          c.isMine = false;
+          c.neighborMines = 0;
+        }
+        state.mineCount = mineTargetForDifficulty(state.cells.length);
+        stopTimer();
+      }
       hideBanner();
       if (!state.isFirstClick) startTimer();
       updateUI();
       draw();
+      // A board that is fresh again has nothing to save, and a save is only
+      // ever dropped on purpose: drop the one the undone dig wrote.
+      if (boardIsFresh()) clearPersist();
       persistNow();
       return true;
     }
@@ -3108,12 +3121,14 @@
         state.isGameOver ||
         state.armedMineIdx >= 0
       ) return;
+      // The undo step is taken before the deal, so Undo of the opening hands
+      // back an undealt board and the next dig is a safe opening again.
+      captureUndo();
       if (state.isFirstClick) {
         placeMines(idx);
         state.isFirstClick = false;
         startTimer();
       }
-      captureUndo();
       cell.revealed = true;
       scheduleRevealVisual(idx, 0);
       if (cell.isMine) {

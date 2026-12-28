@@ -2081,14 +2081,6 @@ body {
       const begun = playerDigs > 0 || state.flagsPlaced > 0;
       if (!begun || (state.isGameOver && state.win)) return null;
       const data = exportRunState();
-      // A flood still rolling out counts as open, as it does for the move undo.
-      if (state.floodPending) {
-        state.map.forEach((c) => {
-          if (!c._pendingReveal) return;
-          data.revealed.push(`${c.q},${c.r}`);
-          data.cleared++;
-        });
-      }
       return {
         data,
         undo: undoSnapshot,
@@ -2426,10 +2418,16 @@ body {
       const revealed = [];
       const flagged = [];
       const torn = [];
+      // A flood still rolling out counts as open, as it does for the move
+      // undo: leaving the page saves this export while the wave still paints.
+      let pendingOpen = 0;
       state.map.forEach((c) => {
         const key = `${c.q},${c.r}`;
         if (c.isMine && !isFinishCell(c)) mines.push(key);
-        if (c.revealed) revealed.push(key);
+        if (c.revealed || (c._pendingReveal && !c.isMine)) {
+          revealed.push(key);
+          if (!c.revealed) pendingOpen++;
+        }
         if (c.flagged) flagged.push(key);
         if (c._riftTorn) torn.push(key);
       });
@@ -2444,7 +2442,7 @@ body {
         win: state.win,
         endReason: state.endReason || null,
         finish: state.finishKey || null,
-        cleared: state.clearedSafe | 0,
+        cleared: (state.clearedSafe | 0) + pendingOpen,
         flags: state.flagsPlaced | 0,
         mineCount: state.mineCount | 0,
         time: state.timeElapsed | 0,
@@ -2588,6 +2586,9 @@ body {
 
       updateUI();
       setParkedRun(null);
+      // A save taken while the winning wave was still painting has every safe
+      // cell open and is not marked over. Declare the win before the clock starts.
+      if (!state.isFirstClick && !state.isGameOver) checkWin();
       if (!state.isFirstClick && !state.isGameOver) {
         startTimer(state.timeElapsed);
       }
